@@ -48,6 +48,7 @@ def list_transactions(
     type_: str | None = Query(None, alias="type"),
     category: str | None = None,
     company_id: int | None = None,
+    bank_account_id: int | None = None,
     start_date: date | None = Query(None, alias="startDate"),
     end_date: date | None = Query(None, alias="endDate"),
     page: int = Query(1, ge=1),
@@ -55,9 +56,10 @@ def list_transactions(
     response: Response = None,
     db: Session = Depends(get_db),
 ):
-    ttype = TransactionType(type_) if type_ in {"credit", "debit"} else None
+    ttype = TransactionType(type_) if type_ in {"credit", "debit", "transfer"} else None
     repo = TransactionRepository(db)
     rows = repo.list(type_=ttype, category=category, company_id=company_id,
+                     bank_account_id=bank_account_id,
                      start_date=start_date, end_date=end_date, limit=500)
     page_rows, total = apply_sequence_pagination(rows, page, page_size)
     set_pagination_headers(response, total, page, page_size)

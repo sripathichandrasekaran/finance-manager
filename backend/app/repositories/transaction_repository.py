@@ -72,7 +72,7 @@ class TransactionRepository:
         return self.db.query(Transaction).filter(Transaction.id == tx_id).first()
 
     def list(self, type_: Optional[TransactionType] = None, category: Optional[str] = None,
-             company_id: Optional[int] = None,
+             company_id: Optional[int] = None, bank_account_id: Optional[int] = None,
              start_date: Optional[date] = None, end_date: Optional[date] = None,
              limit: int = 100) -> list[Transaction]:
         q = self.db.query(Transaction)
@@ -82,6 +82,8 @@ class TransactionRepository:
             q = q.join(Category).filter(Category.name == category)
         if company_id:
             q = q.filter(Transaction.company_id == company_id)
+        if bank_account_id:
+            q = q.filter(Transaction.bank_account_id == bank_account_id)
         if start_date:
             q = q.filter(Transaction.date >= start_date)
         if end_date:

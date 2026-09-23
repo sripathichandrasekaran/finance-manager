@@ -60,6 +60,26 @@ export default function Transactions() {
   const [editing, setEditing] = useState(null);
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [filters, setFilters] = useState({
+    type: "",
+    category: "",
+    company_id: "",
+    bank_account_id: "",
+    start_date: "",
+    end_date: "",
+  });
+
+  const hasActiveFilters = Object.values(filters).some(Boolean);
+
+  const handleFilterChange = (field) => (e) => {
+    setFilters((f) => ({ ...f, [field]: e.target.value }));
+    setPage(0);
+  };
+
+  const handleClearFilters = () => {
+    setFilters({ type: "", category: "", company_id: "", bank_account_id: "", start_date: "", end_date: "" });
+    setPage(0);
+  };
 
   const formik = useFormik({
     initialValues: {
@@ -109,12 +129,19 @@ export default function Transactions() {
   });
 
   useEffect(() => {
-    dispatch(fetchTransactions({ page: page + 1, page_size: rowsPerPage }));
+    const params = { page: page + 1, page_size: rowsPerPage };
+    if (filters.type) params.type = filters.type;
+    if (filters.category) params.category = filters.category;
+    if (filters.company_id) params.company_id = Number(filters.company_id);
+    if (filters.bank_account_id) params.bank_account_id = Number(filters.bank_account_id);
+    if (filters.start_date) params.start_date = filters.start_date;
+    if (filters.end_date) params.end_date = filters.end_date;
+    dispatch(fetchTransactions(params));
     dispatch(fetchStats());
     dispatch(fetchCompanies({ page_size: 500 }));
     dispatch(fetchProjects({ page_size: 500 }));
     dispatch(fetchBankAccounts({ page_size: 500 }));
-  }, [dispatch, page, rowsPerPage]);
+  }, [dispatch, page, rowsPerPage, filters]);
 
   useEffect(() => {
     if (!loading && items.length === 0 && total > 0) setPage(0);
@@ -173,6 +200,86 @@ export default function Transactions() {
           </>
         }
       />
+
+      <Card sx={{ mb: 2 }}>
+        <CardContent>
+          <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1.5, alignItems: "center" }}>
+            <TextField
+              select
+              label="Type"
+              value={filters.type}
+              onChange={handleFilterChange("type")}
+              size="small"
+              sx={{ minWidth: 130 }}
+            >
+              <MenuItem value="">All types</MenuItem>
+              <MenuItem value="credit">Credit</MenuItem>
+              <MenuItem value="debit">Debit</MenuItem>
+              <MenuItem value="transfer">Transfer</MenuItem>
+            </TextField>
+            <TextField
+              select
+              label="Category"
+              value={filters.category}
+              onChange={handleFilterChange("category")}
+              size="small"
+              sx={{ minWidth: 140 }}
+            >
+              <MenuItem value="">All categories</MenuItem>
+              {activeCategories.map((c) => (
+                <MenuItem key={c} value={c}>{c}</MenuItem>
+              ))}
+            </TextField>
+            <TextField
+              select
+              label="Company"
+              value={filters.company_id}
+              onChange={handleFilterChange("company_id")}
+              size="small"
+              sx={{ minWidth: 150 }}
+            >
+              <MenuItem value="">All companies</MenuItem>
+              {companies.map((c) => (
+                <MenuItem key={c.id} value={c.id}>{c.name}</MenuItem>
+              ))}
+            </TextField>
+            <TextField
+              select
+              label="Account"
+              value={filters.bank_account_id}
+              onChange={handleFilterChange("bank_account_id")}
+              size="small"
+              sx={{ minWidth: 160 }}
+            >
+              <MenuItem value="">All accounts</MenuItem>
+              {bankAccounts.map((a) => (
+                <MenuItem key={a.id} value={a.id}>
+                  {a.name} {a.account_number ? `•••• ${a.account_number.slice(-4)}` : ""}
+                </MenuItem>
+              ))}
+            </TextField>
+            <Box sx={{ width: 150 }}>
+              <DateField
+                label="From"
+                value={filters.start_date}
+                onChange={(v) => { setFilters((f) => ({ ...f, start_date: v })); setPage(0); }}
+              />
+            </Box>
+            <Box sx={{ width: 150 }}>
+              <DateField
+                label="To"
+                value={filters.end_date}
+                onChange={(v) => { setFilters((f) => ({ ...f, end_date: v })); setPage(0); }}
+              />
+            </Box>
+            {hasActiveFilters && (
+              <Button size="small" onClick={handleClearFilters} sx={{ ml: "auto" }}>
+                Clear filters
+              </Button>
+            )}
+          </Box>
+        </CardContent>
+      </Card>
 
       <Card>
         <CardContent sx={{ p: 0, "&:last-child": { pb: 0 } }}>
