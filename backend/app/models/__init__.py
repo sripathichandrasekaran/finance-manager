@@ -14,6 +14,7 @@ from app.models.invoice import Invoice, InvoiceLineItem, InvoiceStatus
 from app.models.business_profile import BusinessProfile
 from app.models.bank_account import BankAccount, BankAccountType
 from app.models.opportunity import Opportunity
+from app.models.job_bot import JobApplication, JobBotSettings
 
 __all__ = [
     "Base",
@@ -40,4 +41,6 @@ __all__ = [
     "BankAccount",
     "BankAccountType",
     "Opportunity",
+    "JobApplication",
+    "JobBotSettings",
 ]

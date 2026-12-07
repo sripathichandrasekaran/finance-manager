@@ -183,6 +183,43 @@ def _generate_recurring_invoices() -> None:
         db.close()
 
 
+def _run_job_bot() -> None:
+    """Run the job-application bot when enabled and its interval has elapsed."""
+    try:
+        from app.services.job_bot.service import maybe_run
+
+        result = maybe_run()
+        if not result:
+            return
+        print(
+            "[Scheduler] Job Bot: "
+            f"{result.get('matched', 0)} matched, "
+            f"{result.get('prepared', 0)} prepared, "
+            f"{result.get('sent_email', 0)} emailed, "
+            f"{result.get('started_agent', 0)} browser runs"
+        )
+    except Exception as exc:  # noqa: BLE001
+        print(f"[Scheduler] Job Bot run failed: {exc}")
+
+
+def _check_job_bot_follow_ups() -> None:
+    """Nudge the user when an application has gone silent for N days."""
+    db = SessionLocal()
+    try:
+        from app.services.job_bot.service import (
+            create_follow_up_notifications,
+            get_settings,
+        )
+
+        settings = get_settings(db)
+        if settings.enabled:
+            create_follow_up_notifications(db, settings)
+    except Exception as exc:  # noqa: BLE001
+        print(f"[Scheduler] Job Bot follow-ups failed: {exc}")
+    finally:
+        db.close()
+
+
 def _collect_opportunities() -> None:
     """Run the Gig Radar collectors when the interval has elapsed."""
     try:
@@ -282,6 +319,8 @@ def _run_tick() -> None:
     _collect_opportunities()
     _check_gig_follow_ups()
     _check_client_revival()
+    _run_job_bot()
+    _check_job_bot_follow_ups()
 
 
 def _loop() -> None:

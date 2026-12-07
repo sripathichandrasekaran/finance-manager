@@ -43,6 +43,30 @@ Open **http://localhost:5173** in your browser. The Vite dev server proxies `/ap
 
 Without a key, AI features degrade gracefully (the AI page shows a setup notice), but basic transaction/subscription/reminder tracking still works.
 
+## 🚀 Job Bot Setup (Optional)
+The Job Bot works with no configuration beyond your profile and a target list:
+
+1. Open **Job Bot → Profile** and fill in your name, email, skills and summary.
+2. Set **Targeting** (job titles, keywords, locations, salary) and save.
+3. Go to **Submission**:
+   - **Email applications** — turn on "Allow email submissions" and add SMTP to
+     the root `.env` (`SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD`, ...). The bot
+     emails your letter with the resume attached to application addresses
+     detected in the posting.
+   - **Browser agent** — enable the built-in agent and pick Edge, Chrome or
+     Chromium. It launches a real browser on this machine, fills ATS/career
+     forms from your profile, uploads your resume and (optionally) submits.
+     Review-first stays the default.
+4. Keep the mode on **Review first** and press **Run now**, or flip the bot on
+   to run it on its schedule.
+
+Without SMTP or the browser agent the bot still collects, scores and writes
+cover letters — it just waits for you to submit.
+
+The browser agent needs Playwright (`pip install -r requirements.txt`, then
+`python -m playwright install chromium`). The Edge and Chrome channels reuse
+the browsers already installed on this machine.
+
 ## 🧭 Features
 
 ### 📊 Dashboard
@@ -79,8 +103,17 @@ Without a key, AI features degrade gracefully (the AI page shows a setup notice)
 - **Review-before-save**: AI result previews, then you approve to create the transaction
 
 ### 🔔 Reminders
-- Background scheduler (every 15 min) generates reminders for upcoming subscription payments and a daily summary
+- Background scheduler (every 60 seconds) generates reminders for upcoming subscription payments and a daily summary
 - Dismiss or delete reminders
+
+### 🚀 Job Bot
+- Scans free job feeds (Remotive, RemoteOK, WeWorkRemotely, Arbeitnow, Jobicy) on a schedule
+- Scores each vacancy against your saved roles, skills, location, salary and remote preferences
+- Writes a tailored cover letter from your profile (Claude when configured, deterministic template otherwise)
+- Applies through the safest available channel: email with resume attached, or the built-in Playwright browser agent (Edge/Chrome/Chromium)
+- Review-first by default — nothing is submitted until you approve or opt into auto-apply
+- Daily application cap, per-run cap, duplicate detection, status pipeline and automatic follow-up nudges
+- Add any job link manually to draft and submit it through the same flow
 
 ## 🗂️ Project Structure
 
@@ -136,9 +169,26 @@ Without a key, AI features degrade gracefully (the AI page shows a setup notice)
 | GET | `/api/ai/status` | AI configured status |
 | POST | `/api/ai/parse-transaction` | AI: parse natural language → transaction |
 | POST | `/api/ai/insights` | AI: spending insights |
+| GET | `/api/job-bot/settings` | Job Bot configuration |
+| PUT | `/api/job-bot/settings` | Update Job Bot configuration |
+| POST | `/api/job-bot/resume` | Upload a resume (base64 JSON) |
+| GET | `/api/job-bot/applications` | List discovered vacancies/applications |
+| POST | `/api/job-bot/applications` | Add a job from a link |
+| PATCH | `/api/job-bot/applications/:id` | Update status, letter or email |
+| POST | `/api/job-bot/applications/:id/draft` | Write a tailored cover letter |
+| POST | `/api/job-bot/applications/:id/send-email` | Email the application |
+| POST | `/api/job-bot/applications/:id/apply` | Start a local browser-agent run |
+| POST | `/api/job-bot/applications/:id/poll` | Get the latest agent run state |
+| GET | `/api/job-bot/applications/:id/agent-screenshot` | Last agent screenshot |
+| GET | `/api/job-bot/agent/status` | Check the Playwright browser is available |
+| POST | `/api/job-bot/applications/:id/mark-applied` | Mark as applied manually |
+| POST | `/api/job-bot/run` | Run one bot cycle now |
+| GET | `/api/job-bot/stats` | Application pipeline stats |
 
 ## 📝 Notes
 - Data is stored locally in `backend/data/finance.db` (SQLite)
 - Tables auto-create + categories seed on startup; no Alembic migrations
-- The reminder scheduler runs every 15 minutes (idempotent)
+- The scheduler runs every 60 seconds; each collector is throttled by its own interval
+- Job Bot resumes are stored under `backend/data/resumes/`
+- Job Bot agent screenshots are stored under `backend/data/agent_runs/<run-id>/`
 - Frontend uses `--fm-*` CSS variables defined in `client/src/theme/tokens.js`

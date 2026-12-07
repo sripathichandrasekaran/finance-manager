@@ -36,7 +36,7 @@ const NAV_GROUPS = [
   },
   {
     title: "Freelancer Tools",
-    ids: ["time", "budget", "reports", "radar", "messages"],
+    ids: ["time", "budget", "reports", "radar", "jobBot", "messages"],
   },
   {
     title: "Assistant",

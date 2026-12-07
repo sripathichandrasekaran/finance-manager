@@ -59,6 +59,13 @@ def _run_schema_repairs() -> None:
             ("bank_accounts", "id", "CREATE TABLE bank_accounts (id INTEGER PRIMARY KEY AUTOINCREMENT, name VARCHAR(120) NOT NULL, type VARCHAR(20) NOT NULL DEFAULT 'checking', bank_name VARCHAR(120), account_number VARCHAR(40), iban VARCHAR(34), swift_bic VARCHAR(20), currency VARCHAR(3) NOT NULL DEFAULT 'INR', balance REAL NOT NULL DEFAULT 0.0, is_active BOOLEAN DEFAULT 1, notes TEXT, created_at DATETIME DEFAULT CURRENT_TIMESTAMP, updated_at DATETIME DEFAULT CURRENT_TIMESTAMP)"),
             ("bank_accounts", "created_at", "ALTER TABLE bank_accounts ADD COLUMN created_at DATETIME DEFAULT CURRENT_TIMESTAMP"),
             ("bank_accounts", "updated_at", "ALTER TABLE bank_accounts ADD COLUMN updated_at DATETIME DEFAULT CURRENT_TIMESTAMP"),
+            ("job_bot_settings", "agent_enabled", "ALTER TABLE job_bot_settings ADD COLUMN agent_enabled BOOLEAN DEFAULT 0"),
+            ("job_bot_settings", "agent_auto_submit", "ALTER TABLE job_bot_settings ADD COLUMN agent_auto_submit BOOLEAN DEFAULT 0"),
+            ("job_bot_settings", "agent_headless", "ALTER TABLE job_bot_settings ADD COLUMN agent_headless BOOLEAN DEFAULT 1"),
+            ("job_bot_settings", "agent_browser", "ALTER TABLE job_bot_settings ADD COLUMN agent_browser VARCHAR(20) DEFAULT 'msedge'"),
+            ("job_bot_settings", "agent_profile_dir", "ALTER TABLE job_bot_settings ADD COLUMN agent_profile_dir VARCHAR(500) DEFAULT ''"),
+            ("job_bot_settings", "agent_timeout_seconds", "ALTER TABLE job_bot_settings ADD COLUMN agent_timeout_seconds INTEGER DEFAULT 120"),
+            ("job_applications", "agent_screenshot", "ALTER TABLE job_applications ADD COLUMN agent_screenshot VARCHAR(700)"),
         ]:
             if _column_exists(conn, table, column):
                 continue
@@ -120,7 +127,7 @@ from app.api.routes import (
     transactions, subscriptions, reminders, ai, dashboard, companies,
     time_entries, budgets, health, reports, notifications,
     projects, auth, invoices, recurring_invoices, business_profile,
-    bank_accounts, opportunities, public_share,
+    bank_accounts, opportunities, public_share, job_bot,
 )
 from app.services.auth_service import require_auth
 
@@ -144,6 +151,7 @@ app.include_router(business_profile.router, prefix="/api/business-profile", tags
 app.include_router(auth.router, prefix="/api/auth", tags=["Auth"])
 app.include_router(bank_accounts.router, prefix="/api/bank-accounts", tags=["Bank Accounts"], dependencies=_PROTECTED)
 app.include_router(opportunities.router, prefix="/api/opportunities", tags=["Gig Radar"], dependencies=_PROTECTED)
+app.include_router(job_bot.router, prefix="/api/job-bot", tags=["Job Bot"], dependencies=_PROTECTED)
 app.include_router(public_share.router, prefix="/api/public", tags=["Public"])
 
 

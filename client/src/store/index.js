@@ -13,6 +13,7 @@ import authReducer, { reset as authReset } from "./slices/authSlice.js";
 import invoicesReducer from "./slices/invoicesSlice.js";
 import bankAccountsReducer from "./slices/bankAccountSlice.js";
 import opportunitiesReducer from "./slices/opportunitiesSlice.js";
+import jobBotReducer from "./slices/jobBotSlice.js";
 
 const appReducer = combineReducers({
   transactions: transactionsReducer,
@@ -28,6 +29,7 @@ const appReducer = combineReducers({
   invoices: invoicesReducer,
   bankAccounts: bankAccountsReducer,
   opportunities: opportunitiesReducer,
+  jobBot: jobBotReducer,
 });
 
 function rootReducer(state, action) {
