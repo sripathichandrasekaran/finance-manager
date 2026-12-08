@@ -588,8 +588,8 @@ export default function AIAssistant() {
               <Box
                 sx={{
                   width: 60, height: 60, mx: "auto", borderRadius: "20px", display: "grid", placeItems: "center",
-                  background: "linear-gradient(135deg, var(--fm-primary), var(--fm-primary-deep))",
-                  color: "#fff", boxShadow: "0 10px 24px var(--fm-primary-a30)", mb: 2,
+                  background: "var(--fm-gradient)",
+                  color: "var(--fm-on-primary)", boxShadow: "0 10px 24px var(--fm-primary-a30)", mb: 2,
                 }}
               >
                 <AutoAwesomeIcon sx={{ fontSize: 30 }} />
@@ -650,9 +650,9 @@ export default function AIAssistant() {
               disabled={busy || !input.trim()}
               sx={{
                 width: 44, height: 44, borderRadius: "var(--fm-radius-md)",
-                background: "linear-gradient(135deg, var(--fm-primary), var(--fm-primary-deep))",
-                color: "#fff",
-                "&:hover": { background: "linear-gradient(135deg, var(--fm-primary-hover), var(--fm-primary))" },
+                background: "var(--fm-gradient)",
+                color: "var(--fm-on-primary)",
+                "&:hover": { filter: "brightness(1.05)" },
                 "&.Mui-disabled": { bgcolor: "var(--fm-bg-hover)", color: "var(--fm-text-faint)", background: "none" },
                 transition: "background .2s, transform .1s",
                 "&:active:not(.Mui-disabled)": { transform: "scale(0.94)" },
@@ -753,9 +753,8 @@ function Bubble({ msg, delay }) {
             sx={{
               width: 30, height: 30, flex: "0 0 auto", borderRadius: "10px",
               display: "grid", placeItems: "center",
-              bgcolor: "linear-gradient(135deg, var(--fm-primary), var(--fm-primary-deep))",
-              background: "linear-gradient(135deg, var(--fm-primary), var(--fm-primary-deep))",
-              color: "#fff", boxShadow: "0 4px 10px var(--fm-primary-a30)", mt: 0.5,
+              background: "var(--fm-gradient)",
+              color: "var(--fm-on-primary)", boxShadow: "0 4px 10px var(--fm-primary-a30)", mt: 0.5,
             }}
           >
             <PersonOutlineIcon sx={{ fontSize: 17 }} />
@@ -766,13 +765,13 @@ function Bubble({ msg, delay }) {
                 px: 2, py: 1.25,
                 borderRadius: "var(--fm-radius-lg)",
                 borderTopRightRadius: 4,
-                background: "linear-gradient(135deg, var(--fm-primary), var(--fm-primary-deep))",
-                color: "#fff",
+                background: "var(--fm-text-primary)",
+                color: "var(--fm-bg)",
                 fontSize: "14px",
                 lineHeight: 1.5,
                 whiteSpace: "pre-wrap",
                 wordBreak: "break-word",
-                boxShadow: "0 4px 14px var(--fm-primary-a30)",
+                boxShadow: "none",
               }}
             >
               {msg.content}
@@ -794,8 +793,8 @@ function Bubble({ msg, delay }) {
             sx={{
               width: 30, height: 30, flex: "0 0 auto", borderRadius: "10px",
               display: "grid", placeItems: "center",
-              background: "linear-gradient(135deg, var(--fm-primary), var(--fm-primary-deep))",
-              color: "#fff", opacity: 0.9, boxShadow: "0 4px 10px var(--fm-primary-a30)", mt: 0.5,
+              background: "var(--fm-gradient)",
+              color: "var(--fm-on-primary)", opacity: 0.9, boxShadow: "0 4px 10px var(--fm-primary-a30)", mt: 0.5,
             }}
           >
             <AutoAwesomeIcon sx={{ fontSize: 16 }} />
@@ -860,8 +859,8 @@ function TypingIndicator() {
           sx={{
             width: 30, height: 30, flex: "0 0 auto", borderRadius: "10px",
             display: "grid", placeItems: "center",
-            background: "linear-gradient(135deg, var(--fm-primary), var(--fm-primary-deep))",
-            color: "#fff", opacity: 0.9, boxShadow: "0 4px 10px var(--fm-primary-a30)", mt: 0.5,
+            background: "var(--fm-gradient)",
+            color: "var(--fm-on-primary)", opacity: 0.9, boxShadow: "0 4px 10px var(--fm-primary-a30)", mt: 0.5,
           }}
         >
           <AutoAwesomeIcon sx={{ fontSize: 16 }} />

@@ -4,8 +4,7 @@ import { useFormik } from "formik";
 import * as Yup from "yup";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
-import Card from "@mui/material/Card";
-import CardContent from "@mui/material/CardContent";
+import Grid from "@mui/material/Grid";
 import Button from "@mui/material/Button";
 import Chip from "@mui/material/Chip";
 import Table from "@mui/material/Table";
@@ -23,16 +22,25 @@ import DialogContent from "@mui/material/DialogContent";
 import DialogActions from "@mui/material/DialogActions";
 import IconButton from "@mui/material/IconButton";
 import Tooltip from "@mui/material/Tooltip";
+import Alert from "@mui/material/Alert";
 import AddIcon from "@mui/icons-material/Add";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import SwapHorizIcon from "@mui/icons-material/SwapHoriz";
 import AccountBalanceWalletIcon from "@mui/icons-material/AccountBalanceWallet";
+import AccountBalanceIcon from "@mui/icons-material/AccountBalance";
+import SavingsOutlinedIcon from "@mui/icons-material/SavingsOutlined";
 import EmptyState from "../components/EmptyState.jsx";
 import PageHeader from "../components/PageHeader.jsx";
+import StatCard from "../components/StatCard.jsx";
+import DataCard from "../components/DataCard.jsx";
+import TableSkeleton from "../components/TableSkeleton.jsx";
 import DateField from "../components/DateField.jsx";
 
 import { fetchBankAccounts, createBankAccount, updateBankAccount, deleteBankAccount, createTransfer } from "../store/slices/bankAccountSlice.js";
+
+const CURRENCY_SYMBOLS = { INR: "₹", USD: "$", EUR: "€", GBP: "£" };
+const symbolFor = (currency) => CURRENCY_SYMBOLS[currency] || `${currency} `;
 
 const ACCOUNT_TYPES = [
   { value: "checking", label: "Checking" },
@@ -187,6 +195,8 @@ export default function BankAccounts() {
   };
 
   const typeLabel = (t) => ACCOUNT_TYPES.find((x) => x.value === t)?.label || t;
+  const activeCount = items.filter((a) => a.is_active).length;
+  const totalBalance = items.filter((a) => a.is_active).reduce((s, a) => s + Number(a.balance || 0), 0);
 
   return (
     <Box>
@@ -205,95 +215,108 @@ export default function BankAccounts() {
         }
       />
 
-      <Card>
-        <CardContent sx={{ p: 0, "&:last-child": { pb: 0 } }}>
-          <TableContainer>
-            <Table>
-              <TableHead>
-                <TableRow>
-                  <TableCell>Name</TableCell>
-                  <TableCell>Type</TableCell>
-                  <TableCell>Bank</TableCell>
-                  <TableCell>Currency</TableCell>
-                  <TableCell align="right">Balance</TableCell>
-                  <TableCell>Status</TableCell>
-                  <TableCell align="right">Actions</TableCell>
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {loading && items.length === 0 ? (
-                  <TableRow>
-                    <TableCell colSpan={7} align="center" sx={{ py: 4, color: "var(--fm-text-secondary)" }}>
-                      Loading...
-                    </TableCell>
-                  </TableRow>
-                ) : items.length === 0 ? (
-                  <TableRow>
-                    <TableCell colSpan={7}>
-                      <EmptyState icon={<AccountBalanceWalletIcon />} title="No bank accounts yet" subtitle="Add a bank account to organize transactions by account." />
-                    </TableCell>
-                  </TableRow>
-                ) : (
-                  items.map((a) => (
-                    <TableRow key={a.id} hover>
-                      <TableCell>
-                        <Typography variant="body2" sx={{ fontWeight: 600 }}>{a.name}</Typography>
-                        {a.account_number && (
-                          <Typography variant="caption" color="textSecondary">
-                            •••• {a.account_number.slice(-4)}
-                          </Typography>
-                        )}
-                      </TableCell>
-                      <TableCell>
-                        <Chip label={typeLabel(a.type)} size="small" variant="outlined" />
-                      </TableCell>
-                      <TableCell>{a.bank_name || "—"}</TableCell>
-                      <TableCell>{a.currency}</TableCell>
-                      <TableCell align="right">
-                        <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                          ₹{Number(a.balance).toFixed(2)}
-                        </Typography>
-                      </TableCell>
-                      <TableCell>
-                        <Chip label={a.is_active ? "Active" : "Inactive"} size="small" color={a.is_active ? "success" : "default"} />
-                      </TableCell>
-                      <TableCell align="right">
-                        <Tooltip title="Edit">
-                          <IconButton size="small" onClick={() => openEdit(a)} color="primary">
-                            <EditOutlinedIcon fontSize="small" />
-                          </IconButton>
-                        </Tooltip>
-                        <Tooltip title="Delete">
-                          <IconButton size="small" onClick={() => handleDelete(a.id)} color="error">
-                            <DeleteOutlineIcon fontSize="small" />
-                          </IconButton>
-                        </Tooltip>
-                      </TableCell>
-                    </TableRow>
-                  ))
-                )}
-              </TableBody>
-            </Table>
-            <TablePagination
-              component="div"
-              count={total}
-              page={page}
-              onPageChange={(e, p) => setPage(p)}
-              rowsPerPage={rowsPerPage}
-              onRowsPerPageChange={(e) => {
-                setRowsPerPage(parseInt(e.target.value, 10));
-                setPage(0);
-              }}
-            />
-          </TableContainer>
-        </CardContent>
-      </Card>
+      <Grid container spacing={1.5} sx={{ mb: 2 }}>
+        <Grid item xs={6} sm={4}>
+          <StatCard title="Accounts" value={total} currency={false} icon={<AccountBalanceIcon />} loading={loading} />
+        </Grid>
+        <Grid item xs={6} sm={4}>
+          <StatCard title="Active" value={activeCount} currency={false} color="var(--fm-success)" icon={<SavingsOutlinedIcon />} loading={loading} />
+        </Grid>
+        <Grid item xs={12} sm={4}>
+          <StatCard title="Total balance" value={totalBalance} icon={<AccountBalanceWalletIcon />} loading={loading} sub="active accounts" />
+        </Grid>
+      </Grid>
 
-      <Dialog open={dialogOpen} onClose={handleFormClose} maxWidth="xs" fullWidth>
+      <DataCard
+        title="All accounts"
+        subtitle={total ? `${total} ${total === 1 ? "account" : "accounts"}` : undefined}
+      >
+        <TableContainer>
+          <Table>
+            <TableHead>
+              <TableRow>
+                <TableCell>Name</TableCell>
+                <TableCell sx={{ display: { xs: "none", sm: "table-cell" } }}>Type</TableCell>
+                <TableCell sx={{ display: { xs: "none", sm: "table-cell" } }}>Bank</TableCell>
+                <TableCell sx={{ display: { xs: "none", sm: "table-cell" } }}>Currency</TableCell>
+                <TableCell align="right">Balance</TableCell>
+                <TableCell>Status</TableCell>
+                <TableCell align="right">Actions</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {loading && items.length === 0 ? (
+                <TableSkeleton columns={7} rows={4} />
+              ) : items.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={7}>
+                    <EmptyState icon={<AccountBalanceWalletIcon />} title="No bank accounts yet" subtitle="Add a bank account to organize transactions by account." />
+                  </TableCell>
+                </TableRow>
+              ) : (
+                items.map((a) => (
+                  <TableRow key={a.id} hover>
+                    <TableCell>
+                      <Typography variant="body2" sx={{ fontWeight: 650 }}>{a.name}</Typography>
+                      {a.account_number && (
+                        <Typography variant="caption" sx={{ color: "var(--fm-text-secondary)" }}>
+                          •••• {a.account_number.slice(-4)}
+                        </Typography>
+                      )}
+                    </TableCell>
+                    <TableCell sx={{ display: { xs: "none", sm: "table-cell" } }}>
+                      <Chip label={typeLabel(a.type)} size="small" variant="outlined" />
+                    </TableCell>
+                    <TableCell sx={{ display: { xs: "none", sm: "table-cell" } }}>{a.bank_name || "—"}</TableCell>
+                    <TableCell sx={{ display: { xs: "none", sm: "table-cell" } }}>{a.currency}</TableCell>
+                    <TableCell align="right">
+                      <Typography variant="body2" sx={{ fontWeight: 650, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>
+                        {symbolFor(a.currency)}{Number(a.balance).toFixed(2)}
+                      </Typography>
+                    </TableCell>
+                    <TableCell>
+                      <Chip label={a.is_active ? "Active" : "Inactive"} size="small" color={a.is_active ? "success" : "default"} />
+                    </TableCell>
+                    <TableCell align="right">
+                      <Tooltip title="Edit">
+                        <IconButton size="small" onClick={() => openEdit(a)}>
+                          <EditOutlinedIcon fontSize="small" />
+                        </IconButton>
+                      </Tooltip>
+                      <Tooltip title="Delete">
+                        <IconButton size="small" onClick={() => handleDelete(a.id)} color="error">
+                          <DeleteOutlineIcon fontSize="small" />
+                        </IconButton>
+                      </Tooltip>
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
+            </TableBody>
+          </Table>
+        </TableContainer>
+        <TablePagination
+          component="div"
+          count={total}
+          page={page}
+          onPageChange={(e, p) => setPage(p)}
+          rowsPerPage={rowsPerPage}
+          onRowsPerPageChange={(e) => {
+            setRowsPerPage(parseInt(e.target.value, 10));
+            setPage(0);
+          }}
+        />
+      </DataCard>
+
+      <Dialog open={dialogOpen} onClose={handleFormClose} maxWidth="sm" fullWidth>
         <DialogTitle>{editing ? "Edit Bank Account" : "Add Bank Account"}</DialogTitle>
         <DialogContent>
-          <Box sx={{ display: "flex", flexDirection: "column", gap: 2, pt: 1 }}>
-            {error && <Typography color="error">{typeof error === 'string' ? error : 'An error occurred'}</Typography>}
+          <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" }, gap: 2, pt: 0.5 }}>
+            {error && (
+              <Box sx={{ gridColumn: "1 / -1" }}>
+                <Alert severity="error">{typeof error === 'string' ? error : 'An error occurred'}</Alert>
+              </Box>
+            )}
             <TextField
               label="Account Name"
               {...formik.getFieldProps("name")}
@@ -331,49 +354,52 @@ export default function BankAccounts() {
               {...formik.getFieldProps("swift_bic")}
               fullWidth
             />
-            <Box sx={{ display: "flex", gap: 1.5 }}>
-              <TextField
-                select
-                label="Currency"
-                {...formik.getFieldProps("currency")}
-                fullWidth
-              >
-                <MenuItem value="INR">INR (₹)</MenuItem>
-                <MenuItem value="USD">USD ($)</MenuItem>
-                <MenuItem value="EUR">EUR (€)</MenuItem>
-                <MenuItem value="GBP">GBP (£)</MenuItem>
-              </TextField>
-              <TextField
-                type="number"
-                label="Current Balance"
-                {...formik.getFieldProps("balance")}
-                fullWidth
-                inputProps={{ step: 0.01 }}
-              />
-            </Box>
+            <TextField
+              select
+              label="Currency"
+              {...formik.getFieldProps("currency")}
+              fullWidth
+            >
+              <MenuItem value="INR">INR (₹)</MenuItem>
+              <MenuItem value="USD">USD ($)</MenuItem>
+              <MenuItem value="EUR">EUR (€)</MenuItem>
+              <MenuItem value="GBP">GBP (£)</MenuItem>
+            </TextField>
+            <TextField
+              type="number"
+              label="Current Balance"
+              {...formik.getFieldProps("balance")}
+              fullWidth
+              inputProps={{ step: 0.01 }}
+            />
             <TextField
               label="Notes"
               multiline
               minRows={2}
               {...formik.getFieldProps("notes")}
               fullWidth
+              sx={{ gridColumn: { sm: "1 / -1" } }}
             />
           </Box>
         </DialogContent>
-        <DialogActions sx={{ px: 3, pb: 2 }}>
+        <DialogActions>
           <Button onClick={handleFormClose}>Cancel</Button>
           <Button variant="contained" onClick={formik.handleSubmit} disabled={!formik.isValid}>
-            {editing ? "Save" : "Create"}
+            {editing ? "Save changes" : "Create account"}
           </Button>
         </DialogActions>
       </Dialog>
 
       {/* Transfer Dialog */}
-      <Dialog open={transferOpen} onClose={handleTransferClose} maxWidth="xs" fullWidth>
+      <Dialog open={transferOpen} onClose={handleTransferClose} maxWidth="sm" fullWidth>
         <DialogTitle>Transfer Between Accounts</DialogTitle>
         <DialogContent>
-          <Box sx={{ display: "flex", flexDirection: "column", gap: 2, pt: 1 }}>
-            {error && <Typography color="error">{typeof error === 'string' ? error : 'An error occurred'}</Typography>}
+          <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" }, gap: 2, pt: 0.5 }}>
+            {error && (
+              <Box sx={{ gridColumn: "1 / -1" }}>
+                <Alert severity="error">{typeof error === 'string' ? error : 'An error occurred'}</Alert>
+              </Box>
+            )}
             <TextField
               type="number"
               label="Amount (₹)"
@@ -383,38 +409,6 @@ export default function BankAccounts() {
               helperText={transferFormik.touched.amount && transferFormik.errors.amount}
               inputProps={{ step: 0.01, min: 0.01 }}
             />
-            <Box sx={{ display: "flex", gap: 1.5 }}>
-              <TextField
-                select
-                label="From Account"
-                {...transferFormik.getFieldProps("from_account_id")}
-                fullWidth
-                error={transferFormik.touched.from_account_id && Boolean(transferFormik.errors.from_account_id)}
-                helperText={transferFormik.touched.from_account_id && transferFormik.errors.from_account_id}
-              >
-                <MenuItem value="">Select account</MenuItem>
-                {items.map((a) => (
-                  <MenuItem key={a.id} value={a.id}>
-                    {a.name} {a.account_number ? `•••• ${a.account_number.slice(-4)}` : ""} (₹{Number(a.balance).toFixed(2)})
-                  </MenuItem>
-                ))}
-              </TextField>
-              <TextField
-                select
-                label="To Account"
-                {...transferFormik.getFieldProps("to_account_id")}
-                fullWidth
-                error={transferFormik.touched.to_account_id && Boolean(transferFormik.errors.to_account_id)}
-                helperText={transferFormik.touched.to_account_id && transferFormik.errors.to_account_id}
-              >
-                <MenuItem value="">Select account</MenuItem>
-                {items.map((a) => (
-                  <MenuItem key={a.id} value={a.id}>
-                    {a.name} {a.account_number ? `•••• ${a.account_number.slice(-4)}` : ""} (₹{Number(a.balance).toFixed(2)})
-                  </MenuItem>
-                ))}
-              </TextField>
-            </Box>
             <DateField
               label="Date"
               value={transferFormik.values.date}
@@ -424,13 +418,44 @@ export default function BankAccounts() {
               helperText={transferFormik.touched.date && transferFormik.errors.date}
             />
             <TextField
+              select
+              label="From Account"
+              {...transferFormik.getFieldProps("from_account_id")}
+              fullWidth
+              error={transferFormik.touched.from_account_id && Boolean(transferFormik.errors.from_account_id)}
+              helperText={transferFormik.touched.from_account_id && transferFormik.errors.from_account_id}
+            >
+              <MenuItem value="">Select account</MenuItem>
+              {items.map((a) => (
+                <MenuItem key={a.id} value={a.id}>
+                  {a.name} {a.account_number ? `•••• ${a.account_number.slice(-4)}` : ""} ({symbolFor(a.currency)}{Number(a.balance).toFixed(2)})
+                </MenuItem>
+              ))}
+            </TextField>
+            <TextField
+              select
+              label="To Account"
+              {...transferFormik.getFieldProps("to_account_id")}
+              fullWidth
+              error={transferFormik.touched.to_account_id && Boolean(transferFormik.errors.to_account_id)}
+              helperText={transferFormik.touched.to_account_id && transferFormik.errors.to_account_id}
+            >
+              <MenuItem value="">Select account</MenuItem>
+              {items.map((a) => (
+                <MenuItem key={a.id} value={a.id}>
+                  {a.name} {a.account_number ? `•••• ${a.account_number.slice(-4)}` : ""} ({symbolFor(a.currency)}{Number(a.balance).toFixed(2)})
+                </MenuItem>
+              ))}
+            </TextField>
+            <TextField
               label="Description (optional)"
               {...transferFormik.getFieldProps("description")}
               fullWidth
+              sx={{ gridColumn: { sm: "1 / -1" } }}
             />
           </Box>
         </DialogContent>
-        <DialogActions sx={{ px: 3, pb: 2 }}>
+        <DialogActions>
           <Button onClick={handleTransferClose}>Cancel</Button>
           <Button variant="contained" onClick={transferFormik.handleSubmit} disabled={!transferFormik.isValid}>
             Transfer

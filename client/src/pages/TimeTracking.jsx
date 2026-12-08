@@ -3,8 +3,6 @@ import { useDispatch, useSelector } from "react-redux";
 import Box from "@mui/material/Box";
 import Grid from "@mui/material/Grid";
 import Typography from "@mui/material/Typography";
-import Card from "@mui/material/Card";
-import CardContent from "@mui/material/CardContent";
 import Button from "@mui/material/Button";
 import Chip from "@mui/material/Chip";
 import Table from "@mui/material/Table";
@@ -32,6 +30,8 @@ import TrendingUpIcon from "@mui/icons-material/TrendingUp";
 import ListAltIcon from "@mui/icons-material/ListAlt";
 import EmptyState from "../components/EmptyState.jsx";
 import DateField from "../components/DateField.jsx";
+import DataCard from "../components/DataCard.jsx";
+import TableSkeleton from "../components/TableSkeleton.jsx";
 
 import {
   fetchTimeEntries,
@@ -116,7 +116,7 @@ export default function TimeTracking() {
         }
       />
 
-      <Grid container spacing={2} sx={{ mb: 2.5 }}>
+      <Grid container spacing={1.5} sx={{ mb: 2 }}>
         <Grid item xs={6} sm={3}>
           <StatCard
             title="Total Hours"
@@ -157,94 +157,96 @@ export default function TimeTracking() {
         </Grid>
       </Grid>
 
-      <Card>
-        <CardContent sx={{ p: 0, "&:last-child": { pb: 0 } }}>
-          <TableContainer>
-            <Table>
-              <TableHead>
+      <DataCard
+        title="Time entries"
+        subtitle={total ? `${total} ${total === 1 ? "entry" : "entries"}` : undefined}
+      >
+        <TableContainer>
+          <Table>
+            <TableHead>
+              <TableRow>
+                <TableCell>Date</TableCell>
+                <TableCell sx={{ display: { xs: "none", sm: "table-cell" } }}>Company</TableCell>
+                <TableCell sx={{ display: { xs: "none", sm: "table-cell" } }}>Description</TableCell>
+                <TableCell align="right">Hours</TableCell>
+                <TableCell align="right" sx={{ display: { xs: "none", sm: "table-cell" } }}>Rate</TableCell>
+                <TableCell align="right">Earnings</TableCell>
+                <TableCell align="right">Actions</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {loading && items.length === 0 ? (
+                <TableSkeleton columns={7} rows={4} />
+              ) : items.length === 0 ? (
                 <TableRow>
-                  <TableCell>Date</TableCell>
-                  <TableCell>Company</TableCell>
-                  <TableCell>Description</TableCell>
-                  <TableCell align="right">Hours</TableCell>
-                  <TableCell align="right">Rate</TableCell>
-                  <TableCell align="right">Earnings</TableCell>
-                  <TableCell align="right">Actions</TableCell>
+                  <TableCell colSpan={7}>
+                    <EmptyState icon={<AccessTimeIcon />} title="No time entries yet" subtitle="Start logging your billable hours." />
+                  </TableCell>
                 </TableRow>
-              </TableHead>
-              <TableBody>
-                {loading && items.length === 0 ? (
-                  <TableRow>
-                    <TableCell colSpan={7} align="center" sx={{ py: 4, color: "var(--fm-text-secondary)" }}>
-                      Loading...
-                    </TableCell>
-                  </TableRow>
-                ) : items.length === 0 ? (
-                  <TableRow>
-                    <TableCell colSpan={7}>
-                      <EmptyState icon={<AccessTimeIcon />} title="No time entries yet" subtitle="Start logging your billable hours." />
-                    </TableCell>
-                  </TableRow>
-                ) : (
-                  items.map((entry) => {
-                      const earnings = Number(entry.hours || 0) * Number(entry.hourly_rate || 0);
-                      return (
-                        <TableRow key={entry.id} hover>
-                          <TableCell sx={{ whiteSpace: "nowrap" }}>{entry.date}</TableCell>
-                          <TableCell>
-                            {entry.company_id ? (
-                              <Chip label={companyName(entry.company_id)} size="small" />
-                            ) : (
-                              "\u2014"
-                            )}
-                          </TableCell>
-                          <TableCell>{entry.description || "\u2014"}</TableCell>
-                          <TableCell align="right">{Number(entry.hours).toFixed(1)}</TableCell>
-                          <TableCell align="right">₹{Number(entry.hourly_rate).toFixed(2)}</TableCell>
-                          <TableCell align="right">
-                            <Typography variant="body2" sx={{ fontWeight: 600, color: "var(--fm-success)" }}>
-                              ₹{earnings.toFixed(2)}
-                            </Typography>
-                          </TableCell>
-                          <TableCell align="right">
-                            <Tooltip title="Delete">
-                              <IconButton size="small" onClick={() => handleDelete(entry.id)} color="error">
-                                <DeleteOutlineIcon fontSize="small" />
-                              </IconButton>
-                            </Tooltip>
-                          </TableCell>
-                        </TableRow>
-                      );
-                    })
-                )}
-              </TableBody>
-            </Table>
-          </TableContainer>
-          <TablePagination
-            component="div"
-            count={total}
-            page={page}
-            onPageChange={(e, p) => setPage(p)}
-            rowsPerPage={rowsPerPage}
-            onRowsPerPageChange={(e) => {
-              setRowsPerPage(parseInt(e.target.value, 10));
-              setPage(0);
-            }}
-          />
-        </CardContent>
-      </Card>
+              ) : (
+                items.map((entry) => {
+                    const earnings = Number(entry.hours || 0) * Number(entry.hourly_rate || 0);
+                    return (
+                      <TableRow key={entry.id} hover>
+                        <TableCell sx={{ whiteSpace: "nowrap", color: "var(--fm-text-secondary)" }}>{entry.date}</TableCell>
+                        <TableCell sx={{ display: { xs: "none", sm: "table-cell" } }}>
+                          {entry.company_id ? (
+                            <Chip label={companyName(entry.company_id)} size="small" variant="outlined" />
+                          ) : (
+                            "\u2014"
+                          )}
+                        </TableCell>
+                        <TableCell sx={{ maxWidth: 300, display: { xs: "none", sm: "table-cell" } }}>
+                          <Box sx={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{entry.description || "\u2014"}</Box>
+                        </TableCell>
+                        <TableCell align="right" sx={{ fontVariantNumeric: "tabular-nums" }}>{Number(entry.hours).toFixed(1)}</TableCell>
+                        <TableCell align="right" sx={{ whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums", display: { xs: "none", sm: "table-cell" } }}>₹{Number(entry.hourly_rate).toFixed(2)}</TableCell>
+                        <TableCell align="right" sx={{ whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>
+                          <Typography variant="body2" sx={{ fontWeight: 650, color: "var(--fm-success)" }}>
+                            ₹{earnings.toFixed(2)}
+                          </Typography>
+                        </TableCell>
+                        <TableCell align="right">
+                          <Tooltip title="Delete">
+                            <IconButton size="small" onClick={() => handleDelete(entry.id)} color="error">
+                              <DeleteOutlineIcon fontSize="small" />
+                            </IconButton>
+                          </Tooltip>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })
+              )}
+            </TableBody>
+          </Table>
+        </TableContainer>
+        <TablePagination
+          component="div"
+          count={total}
+          page={page}
+          onPageChange={(e, p) => setPage(p)}
+          rowsPerPage={rowsPerPage}
+          onRowsPerPageChange={(e) => {
+            setRowsPerPage(parseInt(e.target.value, 10));
+            setPage(0);
+          }}
+        />
+      </DataCard>
 
-      <Dialog open={dialogOpen} onClose={() => setDialogOpen(false)} maxWidth="xs" fullWidth>
+      <Dialog open={dialogOpen} onClose={() => setDialogOpen(false)} maxWidth="sm" fullWidth>
         <DialogTitle>Add Time Entry</DialogTitle>
         <DialogContent>
-          <Box sx={{ display: "flex", flexDirection: "column", gap: 2, pt: 1 }}>
-            {error && <Alert severity="error">{typeof error === 'string' ? error : 'An error occurred'}</Alert>}
+          <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" }, gap: 2, pt: 0.5 }}>
+            {error && (
+              <Box sx={{ gridColumn: "1 / -1" }}>
+                <Alert severity="error">{typeof error === 'string' ? error : 'An error occurred'}</Alert>
+              </Box>
+            )}
             <TextField
               select
               label="Company"
               value={form.company_id}
               onChange={(e) => setForm({ ...form, company_id: e.target.value })}
-              size="small"
               fullWidth
             >
               <MenuItem value="">None</MenuItem>
@@ -254,11 +256,10 @@ export default function TimeTracking() {
                 </MenuItem>
               ))}
             </TextField>
-            <TextField
-              label="Description"
-              value={form.description}
-              onChange={(e) => setForm({ ...form, description: e.target.value })}
-              size="small"
+            <DateField
+              label="Date"
+              value={form.date}
+              onChange={(val) => setForm({ ...form, date: val })}
               fullWidth
             />
             <TextField
@@ -267,7 +268,6 @@ export default function TimeTracking() {
               value={form.hours}
               onChange={(e) => setForm({ ...form, hours: e.target.value })}
               inputProps={{ min: 0, step: 0.25 }}
-              size="small"
               fullWidth
             />
             <TextField
@@ -276,25 +276,25 @@ export default function TimeTracking() {
               value={form.hourly_rate}
               onChange={(e) => setForm({ ...form, hourly_rate: e.target.value })}
               inputProps={{ min: 0, step: 0.5 }}
-              size="small"
               fullWidth
             />
-            <DateField
-              label="Date"
-              value={form.date}
-              onChange={(val) => setForm({ ...form, date: val })}
+            <TextField
+              label="Description"
+              value={form.description}
+              onChange={(e) => setForm({ ...form, description: e.target.value })}
               fullWidth
+              sx={{ gridColumn: { sm: "1 / -1" } }}
             />
           </Box>
         </DialogContent>
-        <DialogActions sx={{ px: 3, pb: 2 }}>
+        <DialogActions>
           <Button onClick={() => setDialogOpen(false)}>Cancel</Button>
           <Button
             variant="contained"
             onClick={handleSubmit}
             disabled={!form.hours || Number(form.hours) <= 0 || !form.hourly_rate || Number(form.hourly_rate) <= 0}
           >
-            Add
+            Add entry
           </Button>
         </DialogActions>
       </Dialog>

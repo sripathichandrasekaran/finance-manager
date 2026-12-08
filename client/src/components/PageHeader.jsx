@@ -12,7 +12,9 @@ export default function PageHeader({ title, description, actions, sx }) {
         alignItems: "flex-end",
         flexWrap: "wrap",
         gap: 2,
-        mb: 2.5,
+        mb: 3,
+        pb: 2.5,
+        borderBottom: "1px solid var(--fm-card-border)",
         ...sx,
       }}
     >
@@ -20,19 +22,24 @@ export default function PageHeader({ title, description, actions, sx }) {
         <Typography
           component="h1"
           sx={{
-            fontWeight: 700,
-            fontSize: "28px",
-            letterSpacing: "-0.025em",
-            lineHeight: 1.15,
-            mb: 0.5,
+            ...pageTitle,
+            color: "var(--fm-text-primary)",
           }}
         >
           {title}
         </Typography>
         {description && (
           <Typography
-            variant="body2"
-            sx={{ color: "var(--fm-text-secondary)", fontSize: "13px", mt: 0.25 }}
+            sx={{
+              fontFamily: "var(--fm-font-serif)",
+              fontStyle: "italic",
+              fontWeight: 400,
+              color: "var(--fm-text-subtle)",
+              fontSize: "15px",
+              lineHeight: 1.45,
+              mt: 0.75,
+              maxWidth: 720,
+            }}
           >
             {description}
           </Typography>

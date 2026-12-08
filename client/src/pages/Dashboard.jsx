@@ -7,6 +7,7 @@ import Grid from "@mui/material/Grid";
 import Typography from "@mui/material/Typography";
 import TextField from "@mui/material/TextField";
 import MenuItem from "@mui/material/MenuItem";
+import AddIcon from "@mui/icons-material/Add";
 import TrendingUpIcon from "@mui/icons-material/TrendingUp";
 import TrendingDownIcon from "@mui/icons-material/TrendingDown";
 import AccountBalanceWalletIcon from "@mui/icons-material/AccountBalanceWallet";
@@ -15,6 +16,7 @@ import ReceiptLongIcon from "@mui/icons-material/ReceiptLong";
 import SubscriptionsIcon from "@mui/icons-material/Subscriptions";
 import SendOutlinedIcon from "@mui/icons-material/SendOutlined";
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from "recharts";
+import EmptyState from "../components/EmptyState.jsx";
 
 import { fetchStats } from "../store/slices/dashboardSlice.js";
 import { fetchSubscriptions } from "../store/slices/subscriptionsSlice.js";
@@ -58,7 +60,7 @@ export default function Dashboard() {
     .map(({ category_id, total }) => ({
       name: categoryMap[category_id]?.name || "Other",
       value: total,
-      color: categoryMap[category_id]?.color || "#94A3B8",
+      color: categoryMap[category_id]?.color || "var(--fm-text-soft, #94A3B8)",
     }))
     .filter((d) => d.value > 0);
 
@@ -85,7 +87,7 @@ export default function Dashboard() {
               label="Month"
               value={month}
               onChange={(e) => setMonth(e.target.value)}
-              sx={{ minWidth: 160, height: 44 }}
+              sx={{ minWidth: 168 }}
             >
               {monthOptions.map((m) => (
                 <MenuItem key={m.value} value={m.value}>
@@ -94,7 +96,7 @@ export default function Dashboard() {
               ))}
             </TextField>
             <Link to="/transactions" style={{ textDecoration: "none" }}>
-              <Button variant="contained" color="primary">+ Add Transaction</Button>
+              <Button variant="contained" color="primary" startIcon={<AddIcon />}>Add Transaction</Button>
             </Link>
           </Box>
         }
@@ -140,7 +142,11 @@ export default function Dashboard() {
             loading={loading}
           />
         </Grid>
-        <Grid item xs={12} sm={6} md={3}>
+      </Grid>
+
+      {/* Recurring costs & invoice KPIs */}
+      <Grid container spacing={1.5} sx={{ mb: 2 }}>
+        <Grid item xs={12} sm={6} md={4}>
           <StatCard
             title="Subscriptions / Month"
             value={stats?.subscription_monthly_total}
@@ -149,10 +155,6 @@ export default function Dashboard() {
             loading={loading}
           />
         </Grid>
-      </Grid>
-
-      {/* Invoice KPIs */}
-      <Grid container spacing={1.5} sx={{ mb: 2 }}>
         <Grid item xs={12} sm={6} md={4}>
           <StatCard
             title="Total Invoiced"
@@ -177,8 +179,8 @@ export default function Dashboard() {
       {/* Analytics Grid: 2fr / 1fr */}
       <Grid container spacing={2} sx={{ mb: 2 }}>
         <Grid item xs={12} md={8}>
-          <SectionCard title="Cash Flow" sx={{ height: 330 }}>
-            <Box sx={{ height: 250 }}>
+          <SectionCard title="Cash Flow" sx={{ minHeight: 340 }}>
+            <Box sx={{ height: 270 }}>
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart
                   data={stats?.spending_series || []}
@@ -210,12 +212,14 @@ export default function Dashboard() {
                   <Tooltip
                     formatter={(v) => `₹${v.toFixed ? v.toFixed(2) : v}`}
                     contentStyle={{
-                      borderRadius: 10,
-                      border: "1px solid var(--fm-border)",
+                      borderRadius: "var(--fm-radius-sm)",
+                      border: "1px solid var(--fm-card-border)",
                       backgroundColor: "var(--fm-surface)",
                       fontSize: 12,
-                      boxShadow: "0 2px 8px rgba(0,0,0,0.08)",
+                      fontWeight: 600,
+                      boxShadow: "0 18px 44px var(--fm-shadow-soft)",
                     }}
+                    labelStyle={{ color: "var(--fm-text-soft)", fontSize: 11 }}
                   />
                   <Area
                     type="monotone"
@@ -240,44 +244,15 @@ export default function Dashboard() {
         </Grid>
 
         <Grid item xs={12} md={4}>
-          <SectionCard title="Spending Breakdown" sx={{ height: 330 }}>
+          <SectionCard title="Spending Breakdown" sx={{ minHeight: 340 }}>
             {pieData.length === 0 ? (
-              <Box
-                sx={{
-                  height: 250,
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: 1.5,
-                  textAlign: "center",
-                }}
-              >
-                <Box
-                  sx={{
-                    width: 48,
-                    height: 48,
-                    borderRadius: "50%",
-                    display: "grid",
-                    placeItems: "center",
-                    bgcolor: "var(--fm-bg-soft)",
-                    color: "var(--fm-text-faint)",
-                  }}
-                >
-                  <AccountBalanceWalletIcon sx={{ fontSize: 22 }} />
-                </Box>
-                <Typography
-                  variant="body2"
-                  sx={{ color: "var(--fm-text-primary)", fontWeight: 600, fontSize: "13px" }}
-                >
-                  No spending yet
-                </Typography>
-                <Typography
-                  variant="caption"
-                  sx={{ color: "var(--fm-text-secondary)", maxWidth: 200, lineHeight: 1.5 }}
-                >
-                  Your spending categories will appear here once transactions are recorded.
-                </Typography>
+              <Box sx={{ height: 270, display: "grid", placeItems: "center" }}>
+                <EmptyState
+                  dense
+                  icon={<AccountBalanceWalletIcon />}
+                  title="No spending yet"
+                  subtitle="Your spending categories will appear here once transactions are recorded."
+                />
               </Box>
             ) : (
               <Box>
@@ -300,10 +275,12 @@ export default function Dashboard() {
                       <Tooltip
                         formatter={(v) => `₹${Number(v).toFixed(2)}`}
                         contentStyle={{
-                          borderRadius: 10,
-                          border: "1px solid var(--fm-border)",
+                          borderRadius: "var(--fm-radius-sm)",
+                          border: "1px solid var(--fm-card-border)",
                           backgroundColor: "var(--fm-surface)",
                           fontSize: 12,
+                          fontWeight: 600,
+                          boxShadow: "0 18px 44px var(--fm-shadow-soft)",
                         }}
                       />
                     </PieChart>
@@ -353,35 +330,12 @@ export default function Dashboard() {
             action={<IconLink to="/transactions">View all</IconLink>}
           >
             {recent.length === 0 ? (
-              <Box
-                sx={{
-                  py: 4,
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  gap: 1,
-                }}
-              >
-                <Box
-                  sx={{
-                    width: 40,
-                    height: 40,
-                    borderRadius: "50%",
-                    display: "grid",
-                    placeItems: "center",
-                    bgcolor: "var(--fm-bg-soft)",
-                    color: "var(--fm-text-faint)",
-                  }}
-                >
-                  <ReceiptLongIcon sx={{ fontSize: 20 }} />
-                </Box>
-                <Typography variant="body2" sx={{ fontWeight: 600, fontSize: "13px" }}>
-                  No transactions yet
-                </Typography>
-                <Typography variant="caption" color="text.secondary">
-                  Add your first transaction to see it here.
-                </Typography>
-              </Box>
+              <EmptyState
+                dense
+                icon={<ReceiptLongIcon />}
+                title="No transactions yet"
+                subtitle="Add your first transaction to see it here."
+              />
             ) : (
               <Box>
                 {recent.map((t, i) => (
@@ -440,35 +394,12 @@ export default function Dashboard() {
             action={<IconLink to="/subscriptions">View all</IconLink>}
           >
             {upcoming.length === 0 ? (
-              <Box
-                sx={{
-                  py: 4,
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  gap: 1,
-                }}
-              >
-                <Box
-                  sx={{
-                    width: 40,
-                    height: 40,
-                    borderRadius: "50%",
-                    display: "grid",
-                    placeItems: "center",
-                    bgcolor: "var(--fm-bg-soft)",
-                    color: "var(--fm-text-faint)",
-                  }}
-                >
-                  <SubscriptionsIcon sx={{ fontSize: 20 }} />
-                </Box>
-                <Typography variant="body2" sx={{ fontWeight: 600, fontSize: "13px" }}>
-                  No upcoming subscriptions
-                </Typography>
-                <Typography variant="caption" color="text.secondary">
-                  You have no upcoming subscriptions.
-                </Typography>
-              </Box>
+              <EmptyState
+                dense
+                icon={<SubscriptionsIcon />}
+                title="No upcoming subscriptions"
+                subtitle="You have no upcoming subscriptions."
+              />
             ) : (
               <Box>
                 {upcoming.map((s, i) => (
@@ -513,16 +444,25 @@ export default function Dashboard() {
 
 function IconLink({ to, children }) {
   return (
-    <Link
-      to={to}
-      style={{
-        color: "var(--fm-primary)",
-        textDecoration: "none",
-        fontWeight: 600,
-        fontSize: "13px",
-      }}
-    >
-      {children}
+    <Link to={to} style={{ textDecoration: "none" }}>
+      <Box
+        component="span"
+        sx={{
+          display: "inline-flex",
+          alignItems: "center",
+          gap: "5px",
+          fontSize: "9.5px",
+          fontWeight: 700,
+          letterSpacing: "0.16em",
+          textTransform: "uppercase",
+          color: "var(--fm-text-soft)",
+          transition: "color 0.2s",
+          "&:hover": { color: "var(--fm-text-primary)" },
+        }}
+      >
+        {children}
+        <span aria-hidden>→</span>
+      </Box>
     </Link>
   );
 }

@@ -17,26 +17,54 @@ export default function StatCard({
   const formatted =
     currency && value != null ? `₹${Number(value).toFixed(2)}` : value != null ? value : "--";
   return (
-    <Card sx={{ height: 100 }}>
-      <CardContent sx={{ p: 2, "&:last-child": { pb: 2 } }}>
-        <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+    <Card
+      sx={{
+        height: "100%",
+        minHeight: 112,
+        position: "relative",
+        "&:hover .fm-stat-icon": {
+          borderColor: "var(--fm-primary-a30)",
+          color: "var(--fm-primary)",
+        },
+      }}
+    >
+      <CardContent
+        sx={{
+          p: 2.25,
+          "&:last-child": { pb: 2.25 },
+          display: "flex",
+          flexDirection: "column",
+          height: "100%",
+        }}
+      >
+        <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 1 }}>
           <Typography
             sx={{
-              color: "var(--fm-text-secondary)",
-              fontWeight: 600,
-              fontSize: "12px",
-              lineHeight: 1.2,
+              color: "var(--fm-text-soft)",
+              fontWeight: 700,
+              fontSize: "9.5px",
+              letterSpacing: "0.17em",
+              textTransform: "uppercase",
+              lineHeight: 1.5,
+              pt: 0.4,
             }}
           >
             {title}
           </Typography>
           {icon && (
             <Box
+              className="fm-stat-icon"
               sx={{
+                width: 28,
+                height: 28,
+                borderRadius: "9px",
+                border: "1px solid var(--fm-card-border)",
+                display: "grid",
+                placeItems: "center",
                 color: "var(--fm-text-faint)",
-                display: "flex",
-                alignItems: "center",
-                "& .MuiSvgIcon-root": { fontSize: 16 },
+                flexShrink: 0,
+                transition: "color 0.2s, border-color 0.2s",
+                "& .MuiSvgIcon-root": { fontSize: 15 },
               }}
             >
               {icon}
@@ -46,19 +74,32 @@ export default function StatCard({
         <Typography
           sx={{
             color,
-            fontWeight: 700,
-            letterSpacing: "-0.03em",
-            fontSize: "25px",
+            fontFamily: "var(--fm-font-sans)",
+            fontWeight: 800,
+            letterSpacing: "-0.045em",
+            fontSize: "clamp(1.25rem, 1.7vw, 1.55rem)",
             lineHeight: 1,
-            mt: 1.5,
+            mt: "auto",
+            pt: 1.25,
+            fontVariantNumeric: "tabular-nums",
+            whiteSpace: "nowrap",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
           }}
         >
-          {loading ? <Skeleton width={110} /> : formatted}
+          {loading ? <Skeleton width={110} height={26} /> : formatted}
         </Typography>
         {sub && !loading && (
           <Typography
-            variant="caption"
-            sx={{ color: "var(--fm-text-secondary)", mt: 0.75, display: "block", fontSize: "11px" }}
+            sx={{
+              fontFamily: "var(--fm-font-serif)",
+              fontStyle: "italic",
+              color: "var(--fm-text-subtle)",
+              mt: 0.6,
+              display: "block",
+              fontSize: "12.5px",
+              lineHeight: 1.4,
+            }}
           >
             {sub}
           </Typography>

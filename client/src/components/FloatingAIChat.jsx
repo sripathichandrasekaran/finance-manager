@@ -231,10 +231,10 @@ export default function FloatingAIChat() {
           right: 20,
           bottom: 20,
           zIndex: 1400,
-          background: "linear-gradient(135deg, var(--fm-primary), var(--fm-primary-deep))",
-          color: "#fff",
-          boxShadow: "0 8px 22px var(--fm-primary-a30)",
-          "&:hover": { background: "linear-gradient(135deg, var(--fm-primary-hover), var(--fm-primary))" },
+          background: "var(--fm-gradient)",
+          color: "var(--fm-on-primary)",
+          boxShadow: "0 12px 30px var(--fm-shadow-soft)",
+          "&:hover": { transform: "translateY(-1px)", boxShadow: "0 18px 40px var(--fm-shadow-soft)" },
         }}
       >
         {open ? <CloseIcon /> : <AutoAwesomeIcon />}
@@ -270,14 +270,28 @@ export default function FloatingAIChat() {
               px: 1.5,
               py: 1,
               borderBottom: "1px solid var(--fm-card-border)",
-              background: "linear-gradient(135deg, var(--fm-primary), var(--fm-primary-deep))",
-              color: "#fff",
+              background: "var(--fm-surface-secondary)",
+              color: "var(--fm-text-primary)",
             }}
           >
-            <AutoAwesomeIcon sx={{ fontSize: 20 }} />
-            <Typography sx={{ fontWeight: 700, fontSize: 14, flex: 1 }}>AI Assistant</Typography>
+            <Box
+              sx={{
+                width: 24,
+                height: 24,
+                borderRadius: "8px",
+                display: "grid",
+                placeItems: "center",
+                background: "var(--fm-gradient)",
+                color: "var(--fm-on-primary)",
+              }}
+            >
+              <AutoAwesomeIcon sx={{ fontSize: 14 }} />
+            </Box>
+            <Typography sx={{ fontWeight: 750, fontSize: 13.5, flex: 1, letterSpacing: "-0.01em" }}>
+              AI Assistant
+            </Typography>
             <Tooltip title="Open full assistant">
-              <IconButton size="small" onClick={() => navigate("/ai")} sx={{ color: "#fff", "&:hover": { bgcolor: "rgba(255,255,255,0.12)" } }}>
+              <IconButton size="small" onClick={() => navigate("/ai")} sx={{ color: "var(--fm-text-secondary)", "&:hover": { bgcolor: "var(--fm-black-06)", color: "var(--fm-text-primary)" } }}>
                 <OpenInNewIcon sx={{ fontSize: 18 }} />
               </IconButton>
             </Tooltip>
@@ -314,14 +328,14 @@ export default function FloatingAIChat() {
                     borderRadius: "var(--fm-radius-lg)",
                     borderTopRightRadius: msg.role === "user" ? 4 : undefined,
                     borderTopLeftRadius: msg.role === "user" ? undefined : 4,
-                    background: msg.role === "user" ? "linear-gradient(135deg, var(--fm-primary), var(--fm-primary-deep))" : "var(--fm-surface)",
+                    background: msg.role === "user" ? "var(--fm-text-primary)" : "var(--fm-surface)",
                     border: msg.role === "user" ? "none" : "1px solid var(--fm-card-border)",
-                    color: msg.role === "user" ? "#fff" : "var(--fm-text-primary)",
+                    color: msg.role === "user" ? "var(--fm-bg)" : "var(--fm-text-primary)",
                     fontSize: 13,
                     lineHeight: 1.45,
                     whiteSpace: "pre-wrap",
                     wordBreak: "break-word",
-                    boxShadow: msg.role === "user" ? "0 4px 12px var(--fm-primary-a30)" : "var(--fm-shadow)",
+                    boxShadow: msg.role === "user" ? "none" : "var(--fm-shadow)",
                   }}
                 >
                   {msg.role === "user" ? msg.content : inlineBold(msg.content)}
@@ -365,7 +379,7 @@ export default function FloatingAIChat() {
               <IconButton
                 onClick={() => send()}
                 disabled={busy || !input.trim()}
-                sx={{ width: 40, height: 40, background: "linear-gradient(135deg, var(--fm-primary), var(--fm-primary-deep))", color: "#fff", "&:hover": { background: "linear-gradient(135deg, var(--fm-primary-hover), var(--fm-primary))" }, "&.Mui-disabled": { bgcolor: "var(--fm-bg-hover)", color: "var(--fm-text-faint)", background: "none" } }}
+                sx={{ width: 40, height: 40, bgcolor: "var(--fm-text-primary)", color: "var(--fm-bg)", "&:hover": { bgcolor: "var(--fm-text-primary)", transform: "translateY(-1px)" }, "&.Mui-disabled": { bgcolor: "var(--fm-bg-hover)", color: "var(--fm-text-faint)", background: "none" } }}
               >
                 {busy ? <CircularProgress size={16} color="inherit" /> : <SendIcon fontSize="small" />}
               </IconButton>

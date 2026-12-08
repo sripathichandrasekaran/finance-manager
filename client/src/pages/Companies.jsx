@@ -4,8 +4,6 @@ import { useFormik } from "formik";
 import * as Yup from "yup";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
-import Card from "@mui/material/Card";
-import CardContent from "@mui/material/CardContent";
 import Button from "@mui/material/Button";
 import Chip from "@mui/material/Chip";
 import Table from "@mui/material/Table";
@@ -28,7 +26,6 @@ import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
 import Snackbar from "@mui/material/Snackbar";
 import Alert from "@mui/material/Alert";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
-import NotificationsActiveIcon from "@mui/icons-material/NotificationsActive";
 import AddIcon from "@mui/icons-material/Add";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
@@ -37,6 +34,9 @@ import PlayCircleOutlineIcon from "@mui/icons-material/PlayCircleOutline";
 import BusinessIcon from "@mui/icons-material/Business";
 import EmptyState from "../components/EmptyState.jsx";
 import DateField from "../components/DateField.jsx";
+import SectionCard from "../components/SectionCard.jsx";
+import DataCard from "../components/DataCard.jsx";
+import TableSkeleton from "../components/TableSkeleton.jsx";
 
 import { fetchCompanies, createCompany, updateCompany, deleteCompany } from "../store/slices/companiesSlice.js";
 import { fetchCompanyProjectReport } from "../store/slices/projectsSlice.js";
@@ -52,7 +52,7 @@ function toNull(v) {
 
 function healthColor(score) {
   if (score >= 80) return "var(--fm-success)";
-  if (score >= 50) return "var(--fm-warning-bright, #f59e0b)";
+  if (score >= 50) return "var(--fm-warning)";
   return "var(--fm-danger)";
 }
 
@@ -247,216 +247,212 @@ export default function Companies() {
       />
 
       {pulse && pulse.length > 0 && (
-        <Card sx={{ mb: 2, border: "1px solid var(--fm-border)", borderRadius: "var(--fm-radius-md)" }}>
-          <CardContent>
-            <Box sx={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 1, mb: revivalNeeds.length ? 1.5 : 0 }}>
-              <Box sx={{ mr: "auto", minWidth: 0 }}>
-                <Typography variant="subtitle1" sx={{ fontWeight: 600, display: "flex", alignItems: "center", gap: 0.75 }}>
-                  <NotificationsActiveIcon sx={{ fontSize: 18, color: "var(--fm-warning, #f59e0b)" }} />
-                  Client pulse
-                </Typography>
-                <Typography variant="caption" sx={{ color: "var(--fm-text-secondary)", display: "block" }}>
-                  Who is paying you right now, and who went quiet — repeat clients are your cheapest work.
-                </Typography>
-              </Box>
+        <SectionCard
+          title="Client pulse"
+          sx={{ mb: 2 }}
+          action={
+            <Box sx={{ display: "flex", alignItems: "center", gap: 0.75, flexWrap: "wrap" }}>
               <Chip size="small" label={`Hot ${pulseCounts.hot}`} color="success" variant="outlined" />
               <Chip size="small" label={`Active ${pulseCounts.active}`} color="info" variant="outlined" />
               <Chip size="small" label={`Dormant ${pulseCounts.dormant}`} color="warning" variant="outlined" />
               <Chip size="small" label={`Cold ${pulseCounts.cold}`} color="error" variant="outlined" />
             </Box>
-            {revivalNeeds.length > 0 && (
-              <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" }, gap: 1 }}>
-                {revivalNeeds.map((c) => (
-                  <Box key={c.company_id} sx={{ border: "1px solid var(--fm-border)", borderRadius: "var(--fm-radius-md)", p: 1.5, minWidth: 0 }}>
-                    <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 0.5 }}>
-                      <Typography sx={{ fontWeight: 600, fontSize: 14, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{c.name}</Typography>
-                      <Chip
-                        size="small"
-                        label={`${c.days_since_last_invoice}d silent`}
-                        sx={{ height: 18, flexShrink: 0, "& .MuiChip-label": { fontSize: 11, px: 1 } }}
-                        color={c.tier === "cold" ? "error" : "warning"}
-                      />
-                    </Box>
-                    <Typography variant="caption" sx={{ display: "block", color: "var(--fm-text-secondary)", mb: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                      {c.industry || "\u2014"} · ₹{(c.total_paid || 0).toLocaleString("en-IN")} paid already · {c.invoice_count} invoice{c.invoice_count === 1 ? "" : "s"} · last {c.last_invoice_date}
-                    </Typography>
-                    <Button size="small" variant="outlined" startIcon={<ContentCopyIcon />} onClick={() => copyRevival(c)}>
-                      Copy revival message
-                    </Button>
+          }
+        >
+          <Typography sx={{ color: "var(--fm-text-secondary)", fontSize: 13, mb: revivalNeeds.length ? 2 : 0 }}>
+            Who is paying you right now, and who went quiet — repeat clients are your cheapest work.
+          </Typography>
+          {revivalNeeds.length > 0 && (
+            <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" }, gap: 1.5 }}>
+              {revivalNeeds.map((c) => (
+                <Box key={c.company_id} sx={{ border: "1px solid var(--fm-card-border)", borderRadius: "var(--fm-radius-md)", p: 1.75, minWidth: 0, background: "var(--fm-black-02)" }}>
+                  <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 0.5 }}>
+                    <Typography sx={{ fontWeight: 650, fontSize: 14, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{c.name}</Typography>
+                    <Chip
+                      size="small"
+                      label={`${c.days_since_last_invoice}d silent`}
+                      sx={{ height: 18, flexShrink: 0, "& .MuiChip-label": { fontSize: 11, px: 1 } }}
+                      color={c.tier === "cold" ? "error" : "warning"}
+                    />
                   </Box>
-                ))}
-              </Box>
-            )}
-          </CardContent>
-        </Card>
+                  <Typography variant="caption" sx={{ display: "block", color: "var(--fm-text-secondary)", mb: 1.25, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                    {c.industry || "\u2014"} · ₹{(c.total_paid || 0).toLocaleString("en-IN")} paid already · {c.invoice_count} invoice{c.invoice_count === 1 ? "" : "s"} · last {c.last_invoice_date}
+                  </Typography>
+                  <Button size="small" variant="outlined" startIcon={<ContentCopyIcon />} onClick={() => copyRevival(c)}>
+                    Copy revival message
+                  </Button>
+                </Box>
+              ))}
+            </Box>
+          )}
+        </SectionCard>
       )}
 
-      <Card>
-        <CardContent sx={{ p: 0, "&:last-child": { pb: 0 } }}>
-          <TableContainer>
-            <Table>
-              <TableHead>
+      <DataCard
+        title="Client list"
+        subtitle={total ? `${total} ${total === 1 ? "company" : "companies"}` : undefined}
+      >
+        <TableContainer>
+          <Table>
+            <TableHead>
+              <TableRow>
+                <TableCell>Name</TableCell>
+                <TableCell sx={{ display: { xs: "none", lg: "table-cell" } }}>Industry</TableCell>
+                <TableCell sx={{ display: { xs: "none", sm: "table-cell" } }}>Contact</TableCell>
+                <TableCell sx={{ display: { xs: "none", sm: "table-cell" } }}>Rate</TableCell>
+                <TableCell sx={{ display: { xs: "none", lg: "table-cell" } }}>Contract</TableCell>
+                <TableCell>Health</TableCell>
+                <TableCell sx={{ display: { xs: "none", sm: "table-cell" } }}>Projects</TableCell>
+                <TableCell>Status</TableCell>
+                <TableCell align="right">Actions</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {loading && items.length === 0 ? (
+                <TableSkeleton columns={9} rows={5} />
+              ) : items.length === 0 ? (
                 <TableRow>
-                  <TableCell>Name</TableCell>
-                  <TableCell>Industry</TableCell>
-                  <TableCell>Contact</TableCell>
-                  <TableCell>Rate</TableCell>
-                  <TableCell>Contract</TableCell>
-                  <TableCell>Health</TableCell>
-                  <TableCell>Projects</TableCell>
-                  <TableCell>Status</TableCell>
-                  <TableCell align="right">Actions</TableCell>
+                  <TableCell colSpan={9}>
+                    <EmptyState icon={<BusinessIcon />} title="No companies yet" subtitle="Add the clients you freelance for." />
+                  </TableCell>
                 </TableRow>
-              </TableHead>
-              <TableBody>
-                {loading && items.length === 0 ? (
-                  <TableRow>
-                    <TableCell colSpan={9} align="center" sx={{ py: 4, color: "var(--fm-text-secondary)" }}>
-                      Loading...
-                    </TableCell>
-                  </TableRow>
-                ) : items.length === 0 ? (
-                  <TableRow>
-                    <TableCell colSpan={9}>
-                      <EmptyState icon={<BusinessIcon />} title="No companies yet" subtitle="Add the clients you freelance for." />
-                    </TableCell>
-                  </TableRow>
-                ) : (
-                  items.map((c) => {
-                    const score = healthScores[c.id];
-                    return (
-                      <TableRow key={c.id} hover>
-                        <TableCell sx={{ fontWeight: 600 }}>{c.name}</TableCell>
-                        <TableCell>{c.industry || "\u2014"}</TableCell>
-                        <TableCell>{c.contact_email || "\u2014"}
-                          {c.gstin && (
-                            <Typography variant="caption" sx={{ display: "block", color: "var(--fm-text-secondary)" }}>
-                              GSTIN: {c.gstin}
-                            </Typography>
-                          )}
-                        </TableCell>
-                        <TableCell>
-                          {c.contract_type === "fixed" && c.fixed_price
-                            ? `₹${c.fixed_price} fixed`
-                            : c.hourly_rate
-                            ? `₹${c.hourly_rate}/hr`
-                            : "\u2014"}
-                        </TableCell>
-                        <TableCell>
-                          {c.contract_start && c.contract_end
-                            ? `${c.contract_start} → ${c.contract_end}`
-                            : c.contract_start || c.contract_end
-                            ? c.contract_start || c.contract_end
-                            : "\u2014"}
-                          {c.payment_terms && (
-                            <Typography variant="caption" sx={{ display: "block", color: "var(--fm-text-secondary)" }}>
-                              {c.payment_terms}
-                            </Typography>
-                          )}
-                        </TableCell>
-                        <TableCell>
-                          {score !== undefined ? (
-                            <Tooltip title={`${score}% — ${healthLabel(score)}`}>
-                              <Box sx={{ display: "flex", alignItems: "center", gap: 1, minWidth: 100 }}>
-                                <LinearProgress
-                                  variant="determinate"
-                                  value={score}
-                                  sx={{
-                                    flex: 1,
-                                    height: 6,
+              ) : (
+                items.map((c) => {
+                  const score = healthScores[c.id];
+                  return (
+                    <TableRow key={c.id} hover>
+                      <TableCell sx={{ fontWeight: 650 }}>{c.name}</TableCell>
+                      <TableCell sx={{ display: { xs: "none", lg: "table-cell" } }}>{c.industry || "\u2014"}</TableCell>
+                      <TableCell sx={{ maxWidth: 220, display: { xs: "none", sm: "table-cell" } }}>
+                        <Box sx={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{c.contact_email || "\u2014"}</Box>
+                        {c.gstin && (
+                          <Typography variant="caption" sx={{ display: "block", color: "var(--fm-text-secondary)" }}>
+                            GSTIN: {c.gstin}
+                          </Typography>
+                        )}
+                      </TableCell>
+                      <TableCell sx={{ display: { xs: "none", sm: "table-cell" } }}>
+                        {c.contract_type === "fixed" && c.fixed_price
+                          ? `₹${c.fixed_price} fixed`
+                          : c.hourly_rate
+                          ? `₹${c.hourly_rate}/hr`
+                          : "\u2014"}
+                      </TableCell>
+                      <TableCell sx={{ display: { xs: "none", lg: "table-cell" } }}>
+                        {c.contract_start && c.contract_end
+                          ? `${c.contract_start} → ${c.contract_end}`
+                          : c.contract_start || c.contract_end
+                          ? c.contract_start || c.contract_end
+                          : "\u2014"}
+                        {c.payment_terms && (
+                          <Typography variant="caption" sx={{ display: "block", color: "var(--fm-text-secondary)" }}>
+                            {c.payment_terms}
+                          </Typography>
+                        )}
+                      </TableCell>
+                      <TableCell>
+                        {score !== undefined ? (
+                          <Tooltip title={`${score}% — ${healthLabel(score)}`}>
+                            <Box sx={{ display: "flex", alignItems: "center", gap: 1, minWidth: { xs: 80, sm: 100 } }}>
+                              <LinearProgress
+                                variant="determinate"
+                                value={score}
+                                sx={{
+                                  flex: 1,
+                                  height: 6,
+                                  borderRadius: 3,
+                                  backgroundColor: "var(--fm-bg-secondary)",
+                                  "& .MuiLinearProgress-bar": {
                                     borderRadius: 3,
-                                    backgroundColor: "var(--fm-bg-secondary)",
-                                    "& .MuiLinearProgress-bar": {
-                                      borderRadius: 3,
-                                      backgroundColor: healthColor(score),
-                                    },
-                                  }}
-                                />
-                                <Typography variant="caption" sx={{ fontWeight: 600, color: healthColor(score), minWidth: 28 }}>
-                                  {score}%
-                                </Typography>
-                              </Box>
-                            </Tooltip>
-                          ) : (
-                            "\u2014"
-                          )}
-                        </TableCell>
-                        <TableCell>
-                          {projectSummaries[c.id] ? (
-                            <Box sx={{ display: "flex", flexDirection: "column", gap: 0.25 }}>
-                              <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                                {projectSummaries[c.id].count} project{projectSummaries[c.id].count === 1 ? "" : "s"}
-                              </Typography>
-                              <Typography
-                                variant="caption"
-                                sx={{ color: projectSummaries[c.id].profit >= 0 ? "var(--fm-success)" : "var(--fm-danger)" }}
-                              >
-                                ₹{projectSummaries[c.id].profit.toFixed(2)} profit
+                                    backgroundColor: healthColor(score),
+                                  },
+                                }}
+                              />
+                              <Typography variant="caption" sx={{ fontWeight: 650, color: healthColor(score), minWidth: 28 }}>
+                                {score}%
                               </Typography>
                             </Box>
-                          ) : (
-                            "\u2014"
-                          )}
-                        </TableCell>
-                        <TableCell>
-                          <Chip
-                            size="small"
-                            color={c.active ? "success" : "default"}
-                            label={c.active ? "Active" : "Inactive"}
-                          />
-                        </TableCell>
-                        <TableCell align="right">
-                          <Tooltip title="Edit">
-                            <IconButton size="small" onClick={() => openEdit(c)}>
-                              <EditOutlinedIcon fontSize="small" />
-                            </IconButton>
                           </Tooltip>
-                          <Tooltip title={c.active ? "Deactivate" : "Activate"}>
-                            <IconButton size="small" onClick={() => toggleActive(c)}>
-                              {c.active ? (
-                                <PauseCircleOutlineIcon fontSize="small" />
-                              ) : (
-                                <PlayCircleOutlineIcon fontSize="small" />
-                              )}
-                            </IconButton>
-                          </Tooltip>
-                          <Tooltip title="Delete">
-                            <IconButton size="small" color="error" onClick={() => remove(c.id)}>
-                              <DeleteOutlineIcon fontSize="small" />
-                            </IconButton>
-                          </Tooltip>
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })
-                )}
-              </TableBody>
-            </Table>
-          </TableContainer>
-          <TablePagination
-            component="div"
-            count={total}
-            page={page}
-            onPageChange={(e, p) => setPage(p)}
-            rowsPerPage={rowsPerPage}
-            onRowsPerPageChange={(e) => {
-              setRowsPerPage(parseInt(e.target.value, 10));
-              setPage(0);
-            }}
-          />
-        </CardContent>
-      </Card>
+                        ) : (
+                          "\u2014"
+                        )}
+                      </TableCell>
+                      <TableCell sx={{ display: { xs: "none", sm: "table-cell" } }}>
+                        {projectSummaries[c.id] ? (
+                          <Box sx={{ display: "flex", flexDirection: "column", gap: 0.25 }}>
+                            <Typography variant="body2" sx={{ fontWeight: 650 }}>
+                              {projectSummaries[c.id].count} project{projectSummaries[c.id].count === 1 ? "" : "s"}
+                            </Typography>
+                            <Typography
+                              variant="caption"
+                              sx={{ color: projectSummaries[c.id].profit >= 0 ? "var(--fm-success)" : "var(--fm-danger)" }}
+                            >
+                              ₹{projectSummaries[c.id].profit.toFixed(2)} profit
+                            </Typography>
+                          </Box>
+                        ) : (
+                          "\u2014"
+                        )}
+                      </TableCell>
+                      <TableCell>
+                        <Chip
+                          size="small"
+                          color={c.active ? "success" : "default"}
+                          label={c.active ? "Active" : "Inactive"}
+                        />
+                      </TableCell>
+                      <TableCell align="right">
+                        <Tooltip title="Edit">
+                          <IconButton size="small" onClick={() => openEdit(c)}>
+                            <EditOutlinedIcon fontSize="small" />
+                          </IconButton>
+                        </Tooltip>
+                        <Tooltip title={c.active ? "Deactivate" : "Activate"}>
+                          <IconButton size="small" onClick={() => toggleActive(c)}>
+                            {c.active ? (
+                              <PauseCircleOutlineIcon fontSize="small" />
+                            ) : (
+                              <PlayCircleOutlineIcon fontSize="small" />
+                            )}
+                          </IconButton>
+                        </Tooltip>
+                        <Tooltip title="Delete">
+                          <IconButton size="small" color="error" onClick={() => remove(c.id)}>
+                            <DeleteOutlineIcon fontSize="small" />
+                          </IconButton>
+                        </Tooltip>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })
+              )}
+            </TableBody>
+          </Table>
+        </TableContainer>
+        <TablePagination
+          component="div"
+          count={total}
+          page={page}
+          onPageChange={(e, p) => setPage(p)}
+          rowsPerPage={rowsPerPage}
+          onRowsPerPageChange={(e) => {
+            setRowsPerPage(parseInt(e.target.value, 10));
+            setPage(0);
+          }}
+        />
+      </DataCard>
 
-      <Dialog open={dialogOpen} onClose={handleFormClose} maxWidth="xs" fullWidth>
+      <Dialog open={dialogOpen} onClose={handleFormClose} maxWidth="md" fullWidth PaperProps={{ sx: { maxHeight: "92vh" } }}>
         <DialogTitle>{editing ? "Edit Company" : "Add Company"}</DialogTitle>
         <DialogContent>
-          <Box sx={{ display: "flex", flexDirection: "column", gap: 2, pt: 1 }}>
+          <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" }, gap: 2, pt: 0.5 }}>
             <TextField
               label="Company name *"
               fullWidth
               {...formik.getFieldProps("name")}
               error={formik.touched.name && Boolean(formik.errors.name)}
               helperText={formik.touched.name && formik.errors.name}
+              sx={{ gridColumn: { sm: "1 / -1" } }}
             />
             <TextField label="Industry (e.g. Software, Consulting)" fullWidth {...formik.getFieldProps("industry")} />
             <TextField
@@ -473,9 +469,9 @@ export default function Companies() {
               helperText="With country code if outside India — used for 'Send on WhatsApp'"
               inputProps={{ maxLength: 20 }}
             />
-            <TextField label="Notes" fullWidth multiline minRows={2} {...formik.getFieldProps("notes")} />
-            <Typography variant="subtitle2" sx={{ mt: 1, color: "var(--fm-text-secondary)" }}>Contract Details</Typography>
-            <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
+            <TextField label="Notes" fullWidth multiline minRows={2} {...formik.getFieldProps("notes")} sx={{ gridColumn: { sm: "1 / -1" } }} />
+            <Typography className="fm-micro" sx={{ gridColumn: "1 / -1", mt: 0.5 }}>Contract details</Typography>
+            <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, gridColumn: "1 / -1" }}>
               <Typography variant="body2" sx={{ color: "var(--fm-text-secondary)", minWidth: 90 }}>Rate type</Typography>
               <ToggleButtonGroup
                 value={formik.values.contract_type}
@@ -488,7 +484,6 @@ export default function Companies() {
                     formik.setFieldValue("fixed_price", "");
                   }
                 }}
-                sx={{ "& .MuiToggleButton-root": { textTransform: "none", px: 2, fontSize: "13px" } }}
               >
                 <ToggleButton value="hourly">Hourly</ToggleButton>
                 <ToggleButton value="fixed">Fixed Price</ToggleButton>
@@ -499,7 +494,6 @@ export default function Companies() {
                 label="Hourly Rate (₹)"
                 type="number"
                 fullWidth
-                size="small"
                 {...formik.getFieldProps("hourly_rate")}
                 inputProps={{ min: 0, step: 0.5 }}
                 error={formik.touched.hourly_rate && Boolean(formik.errors.hourly_rate)}
@@ -510,7 +504,6 @@ export default function Companies() {
                 label="Project Price (₹)"
                 type="number"
                 fullWidth
-                size="small"
                 {...formik.getFieldProps("fixed_price")}
                 inputProps={{ min: 0, step: 1 }}
                 error={formik.touched.fixed_price && Boolean(formik.errors.fixed_price)}
@@ -530,7 +523,7 @@ export default function Companies() {
               helperText={formik.touched.contract_end && formik.errors.contract_end}
             />
             <TextField label="Payment Terms (e.g. Net 30, Net 15)" fullWidth {...formik.getFieldProps("payment_terms")} />
-            <Typography variant="subtitle2" sx={{ mt: 1, color: "var(--fm-text-secondary)" }}>Billing &amp; GST (shown on invoices)</Typography>
+            <Typography className="fm-micro" sx={{ gridColumn: "1 / -1", mt: 0.5 }}>Billing &amp; GST · shown on invoices</Typography>
             <TextField
               label="Billing address"
               fullWidth
@@ -538,34 +531,32 @@ export default function Companies() {
               minRows={2}
               {...formik.getFieldProps("billing_address")}
               placeholder="Street, building, area"
+              sx={{ gridColumn: { sm: "1 / -1" } }}
             />
-            <Box sx={{ display: "flex", gap: 1.5 }}>
-              <TextField label="City" fullWidth {...formik.getFieldProps("city")} />
-              <TextField label="State" fullWidth {...formik.getFieldProps("state")} />
-            </Box>
-            <Box sx={{ display: "flex", gap: 1.5 }}>
-              <TextField
-                label="State code (GST)"
-                fullWidth
-                {...formik.getFieldProps("state_code")}
-                helperText="2-digit code, e.g. 29 for Karnataka"
-                inputProps={{ maxLength: 2 }}
-              />
-              <TextField label="PIN" fullWidth {...formik.getFieldProps("pincode")} inputProps={{ maxLength: 6 }} />
-            </Box>
+            <TextField label="City" fullWidth {...formik.getFieldProps("city")} />
+            <TextField label="State" fullWidth {...formik.getFieldProps("state")} />
+            <TextField
+              label="State code (GST)"
+              fullWidth
+              {...formik.getFieldProps("state_code")}
+              helperText="2-digit code, e.g. 29 for Karnataka"
+              inputProps={{ maxLength: 2 }}
+            />
+            <TextField label="PIN" fullWidth {...formik.getFieldProps("pincode")} inputProps={{ maxLength: 6 }} />
             <TextField
               label="GSTIN (client)"
               fullWidth
               {...formik.getFieldProps("gstin")}
               helperText="Leave blank if the client is not GST-registered"
               inputProps={{ maxLength: 15 }}
+              sx={{ gridColumn: { sm: "1 / -1" } }}
             />
           </Box>
         </DialogContent>
-        <DialogActions sx={{ px: 3, pb: 2 }}>
+        <DialogActions>
           <Button onClick={handleFormClose}>Cancel</Button>
           <Button variant="contained" onClick={formik.handleSubmit} disabled={!formik.isValid}>
-            {editing ? "Save" : "Add"}
+            {editing ? "Save changes" : "Add company"}
           </Button>
         </DialogActions>
       </Dialog>

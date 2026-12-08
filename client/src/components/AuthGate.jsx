@@ -23,7 +23,7 @@ export default function AuthGate({ children }) {
           bgcolor: "var(--fm-bg)",
         }}
       >
-        <CircularProgress size={28} sx={{ color: "var(--fm-brand, #5B4BD4)" }} />
+        <CircularProgress size={28} sx={{ color: "var(--fm-primary)" }} />
       </Box>
     );
   }

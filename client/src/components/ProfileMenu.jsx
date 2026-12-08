@@ -38,11 +38,11 @@ export default function ProfileMenu() {
               fontSize: 14,
               fontWeight: 700,
               cursor: "pointer",
-              bgcolor: "rgba(196,190,247,0.65)",
-              color: "#5B4BD4",
-              border: "1px solid var(--fm-border)",
+              background: "var(--fm-gradient)",
+              color: "var(--fm-on-primary)",
+              border: "1px solid transparent",
               transition: "all 0.15s ease",
-              "&:hover": { borderColor: "#5B4BD4" },
+              "&:hover": { boxShadow: "0 8px 20px var(--fm-shadow-soft)" },
             }}
           >
             {(username || "A").charAt(0).toUpperCase()}
@@ -61,7 +61,7 @@ export default function ProfileMenu() {
               minWidth: 220,
               mt: 1,
               borderRadius: "var(--fm-radius-lg, 12px)",
-              border: "1px solid var(--fm-border)",
+              border: "1px solid var(--fm-card-border)",
               bgcolor: "var(--fm-surface)",
             },
           },
@@ -75,7 +75,7 @@ export default function ProfileMenu() {
             Signed in
           </Typography>
         </Box>
-        <Divider sx={{ borderColor: "var(--fm-border)" }} />
+        <Divider sx={{ borderColor: "var(--fm-card-border)" }} />
         <MenuItem
           onClick={() => { setAnchor(null); navigate("/settings"); }}
           sx={{ fontSize: 13, py: 1 }}
@@ -85,9 +85,9 @@ export default function ProfileMenu() {
           </ListItemIcon>
           Account settings
         </MenuItem>
-        <MenuItem onClick={handleLogout} sx={{ fontSize: 13, py: 1, color: "#ef4444" }}>
+        <MenuItem onClick={handleLogout} sx={{ fontSize: 13, py: 1, color: "var(--fm-danger)" }}>
           <ListItemIcon>
-            <LogoutIcon sx={{ fontSize: 18, color: "#ef4444" }} />
+            <LogoutIcon sx={{ fontSize: 18, color: "var(--fm-danger)" }} />
           </ListItemIcon>
           Log out
         </MenuItem>

@@ -13,8 +13,13 @@ import TableRow from "@mui/material/TableRow";
 import TextField from "@mui/material/TextField";
 import MenuItem from "@mui/material/MenuItem";
 import Chip from "@mui/material/Chip";
-import Button from "@mui/material/Button";
 import Skeleton from "@mui/material/Skeleton";
+import TrendingUpIcon from "@mui/icons-material/TrendingUp";
+import TrendingDownIcon from "@mui/icons-material/TrendingDown";
+import SubscriptionsOutlinedIcon from "@mui/icons-material/SubscriptionsOutlined";
+import AccountBalanceWalletIcon from "@mui/icons-material/AccountBalanceWallet";
+import InsightsOutlinedIcon from "@mui/icons-material/InsightsOutlined";
+import ShowChartIcon from "@mui/icons-material/ShowChart";
 import {
   BarChart,
   Bar,
@@ -26,6 +31,8 @@ import {
 
 import PageHeader from "../components/PageHeader.jsx";
 import SectionCard from "../components/SectionCard.jsx";
+import StatCard from "../components/StatCard.jsx";
+import EmptyState from "../components/EmptyState.jsx";
 import api from "../services/api.js";
 import { currentMonthISO, buildMonthOptions } from "../utils/timezone.js";
 
@@ -160,136 +167,23 @@ export default function Reports() {
 
       {/* P&L Summary Cards */}
       <Grid container spacing={1.5} sx={{ mb: 2 }}>
-        <Grid item xs={12} sm={6} md={3}>
-          <Card sx={{ height: 100 }}>
-            <CardContent sx={{ p: 2, "&:last-child": { pb: 2 } }}>
-              <Typography
-                sx={{
-                  color: "var(--fm-text-secondary)",
-                  fontWeight: 600,
-                  fontSize: "12px",
-                  lineHeight: 1.2,
-                }}
-              >
-                Income
-              </Typography>
-              <Typography
-                sx={{
-                  color: "var(--fm-success)",
-                  fontWeight: 700,
-                  letterSpacing: "-0.03em",
-                  fontSize: "25px",
-                  lineHeight: 1,
-                  mt: 1.5,
-                }}
-              >
-                {loadingPnl ? (
-                  <Skeleton width={110} />
-                ) : (
-                  `₹${Number(income).toFixed(2)}`
-                )}
-              </Typography>
-            </CardContent>
-          </Card>
+        <Grid item xs={6} md={3}>
+          <StatCard title="Income" value={income} color="var(--fm-success)" icon={<TrendingUpIcon />} loading={loadingPnl} />
         </Grid>
-        <Grid item xs={12} sm={6} md={3}>
-          <Card sx={{ height: 100 }}>
-            <CardContent sx={{ p: 2, "&:last-child": { pb: 2 } }}>
-              <Typography
-                sx={{
-                  color: "var(--fm-text-secondary)",
-                  fontWeight: 600,
-                  fontSize: "12px",
-                  lineHeight: 1.2,
-                }}
-              >
-                Expenses
-              </Typography>
-              <Typography
-                sx={{
-                  color: "var(--fm-danger)",
-                  fontWeight: 700,
-                  letterSpacing: "-0.03em",
-                  fontSize: "25px",
-                  lineHeight: 1,
-                  mt: 1.5,
-                }}
-              >
-                {loadingPnl ? (
-                  <Skeleton width={110} />
-                ) : (
-                  `₹${Number(expenses).toFixed(2)}`
-                )}
-              </Typography>
-            </CardContent>
-          </Card>
+        <Grid item xs={6} md={3}>
+          <StatCard title="Expenses" value={expenses} color="var(--fm-danger)" icon={<TrendingDownIcon />} loading={loadingPnl} />
         </Grid>
-        <Grid item xs={12} sm={6} md={3}>
-          <Card sx={{ height: 100 }}>
-            <CardContent sx={{ p: 2, "&:last-child": { pb: 2 } }}>
-              <Typography
-                sx={{
-                  color: "var(--fm-text-secondary)",
-                  fontWeight: 600,
-                  fontSize: "12px",
-                  lineHeight: 1.2,
-                }}
-              >
-                Paid Subscriptions
-              </Typography>
-              <Typography
-                sx={{
-                  color: "var(--fm-warning-bright)",
-                  fontWeight: 700,
-                  letterSpacing: "-0.03em",
-                  fontSize: "25px",
-                  lineHeight: 1,
-                  mt: 1.5,
-                }}
-              >
-                {loadingPnl ? (
-                  <Skeleton width={110} />
-                ) : (
-                  `₹${Number(paidSubscriptions).toFixed(2)}`
-                )}
-              </Typography>
-            </CardContent>
-          </Card>
+        <Grid item xs={6} md={3}>
+          <StatCard title="Paid Subscriptions" value={paidSubscriptions} color="var(--fm-warning)" icon={<SubscriptionsOutlinedIcon />} loading={loadingPnl} />
         </Grid>
-        <Grid item xs={12} sm={6} md={3}>
-          <Card sx={{ height: 100 }}>
-            <CardContent sx={{ p: 2, "&:last-child": { pb: 2 } }}>
-              <Typography
-                sx={{
-                  color: "var(--fm-text-secondary)",
-                  fontWeight: 600,
-                  fontSize: "12px",
-                  lineHeight: 1.2,
-                }}
-              >
-                Net Profit
-              </Typography>
-              <Typography
-                sx={{
-                  color:
-                    netProfit >= 0
-                      ? "var(--fm-success)"
-                      : "var(--fm-danger)",
-                  fontWeight: 700,
-                  letterSpacing: "-0.03em",
-                  fontSize: "25px",
-                  lineHeight: 1,
-                  mt: 1.5,
-                }}
-              >
-                {loadingPnl ? (
-                  <Skeleton width={110} />
-                ) : (
-                  `${netProfit >= 0 ? "+" : "\u2212"}₹${Math.abs(Number(netProfit)).toFixed(2)}`
-                )}
-              </Typography>
-            </CardContent>
-          </Card>
+        <Grid item xs={6} md={3}>
+          <StatCard
+            title="Net Profit"
+            value={netProfit}
+            color={netProfit >= 0 ? "var(--fm-success)" : "var(--fm-danger)"}
+            icon={<AccountBalanceWalletIcon />}
+            loading={loadingPnl}
+          />
         </Grid>
       </Grid>
 
@@ -304,55 +198,19 @@ export default function Reports() {
                 ))}
               </Box>
             ) : breakdown.length === 0 ? (
-              <Box
-                sx={{
-                  height: 250,
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: 1.5,
-                  textAlign: "center",
-                }}
-              >
-                <Box
-                  sx={{
-                    width: 48,
-                    height: 48,
-                    borderRadius: "50%",
-                    display: "grid",
-                    placeItems: "center",
-                    bgcolor: "var(--fm-bg-soft)",
-                    color: "var(--fm-text-faint)",
-                  }}
-                >
-                  <Typography sx={{ fontSize: 22 }}>&#x1F4C9;</Typography>
-                </Box>
-                <Typography
-                  variant="body2"
-                  sx={{ color: "var(--fm-text-primary)", fontWeight: 600, fontSize: "13px" }}
-                >
-                  No expenses for this month
-                </Typography>
-                <Typography
-                  variant="caption"
-                  sx={{ color: "var(--fm-text-secondary)", maxWidth: 200, lineHeight: 1.5 }}
-                >
-                  Expense breakdown will appear here once transactions are recorded.
-                </Typography>
-              </Box>
+              <EmptyState
+                icon={<InsightsOutlinedIcon />}
+                title="No expenses for this month"
+                subtitle="Expense breakdown will appear here once transactions are recorded."
+              />
             ) : (
               <TableContainer>
                 <Table size="small">
                   <TableHead>
                     <TableRow>
-                      <TableCell sx={{ fontWeight: 600, fontSize: "12px" }}>Category</TableCell>
-                      <TableCell align="right" sx={{ fontWeight: 600, fontSize: "12px" }}>
-                        Amount
-                      </TableCell>
-                      <TableCell align="right" sx={{ fontWeight: 600, fontSize: "12px" }}>
-                        % of Total
-                      </TableCell>
+                      <TableCell>Category</TableCell>
+                      <TableCell align="right">Amount</TableCell>
+                      <TableCell align="right">% of Total</TableCell>
                     </TableRow>
                   </TableHead>
                   <TableBody>
@@ -361,23 +219,13 @@ export default function Reports() {
                       return (
                         <TableRow key={row.category || "other"} hover>
                           <TableCell>
-                            <Chip
-                              label={row.category || "Other"}
-                              size="small"
-                              variant="outlined"
-                              sx={{ fontSize: "11px" }}
-                            />
+                            <Chip label={row.category || "Other"} size="small" variant="outlined" />
                           </TableCell>
-                          <TableCell align="right" sx={{ fontWeight: 600, fontSize: "13px" }}>
+                          <TableCell align="right" sx={{ fontWeight: 650, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>
                             ₹{Number(row.amount).toFixed(2)}
                           </TableCell>
-                          <TableCell align="right">
-                            <Typography
-                              variant="body2"
-                              sx={{ fontSize: "12px", color: "var(--fm-text-secondary)" }}
-                            >
-                              {pct}%
-                            </Typography>
+                          <TableCell align="right" sx={{ color: "var(--fm-text-secondary)", fontVariantNumeric: "tabular-nums" }}>
+                            {pct}%
                           </TableCell>
                         </TableRow>
                       );
@@ -399,55 +247,23 @@ export default function Reports() {
                 <Skeleton variant="rounded" width="100%" height={250} />
               </Box>
             ) : !hasAnnualData ? (
-              <Box
-                sx={{
-                  height: 250,
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: 1.5,
-                  textAlign: "center",
-                }}
-              >
-                <Box
-                  sx={{
-                    width: 48,
-                    height: 48,
-                    borderRadius: "50%",
-                    display: "grid",
-                    placeItems: "center",
-                    bgcolor: "var(--fm-bg-soft)",
-                    color: "var(--fm-text-faint)",
-                  }}
-                >
-                  <Typography sx={{ fontSize: 22 }}>&#x1F4CA;</Typography>
-                </Box>
-                <Typography
-                  variant="body2"
-                  sx={{ color: "var(--fm-text-primary)", fontWeight: 600, fontSize: "13px" }}
-                >
-                  No data for {currentYear}
-                </Typography>
-                <Typography
-                  variant="caption"
-                  sx={{ color: "var(--fm-text-secondary)", maxWidth: 200, lineHeight: 1.5 }}
-                >
-                  Annual income and expenses will appear once transactions are recorded.
-                </Typography>
-              </Box>
+              <EmptyState
+                icon={<ShowChartIcon />}
+                title={`No data for ${currentYear}`}
+                subtitle="Annual income and expenses will appear once transactions are recorded."
+              />
             ) : (
               <Box>
                 <Box sx={{ display: "flex", gap: 2, mb: 1.5 }}>
                   <Box sx={{ display: "flex", alignItems: "center", gap: 0.75 }}>
                     <Box sx={{ width: 10, height: 10, borderRadius: "2px", bgcolor: "var(--fm-success)" }} />
-                    <Typography variant="caption" sx={{ color: "var(--fm-text-secondary)", fontSize: "11px" }}>
+                    <Typography variant="caption" sx={{ color: "var(--fm-text-secondary)" }}>
                       Income
                     </Typography>
                   </Box>
                   <Box sx={{ display: "flex", alignItems: "center", gap: 0.75 }}>
                     <Box sx={{ width: 10, height: 10, borderRadius: "2px", bgcolor: "var(--fm-danger)" }} />
-                    <Typography variant="caption" sx={{ color: "var(--fm-text-secondary)", fontSize: "11px" }}>
+                    <Typography variant="caption" sx={{ color: "var(--fm-text-secondary)" }}>
                       Expenses
                     </Typography>
                   </Box>
@@ -473,11 +289,11 @@ export default function Reports() {
                       <Tooltip
                         formatter={(v, name) => [`₹${Number(v).toFixed(2)}`, name === "income" ? "Income" : "Expenses"]}
                         contentStyle={{
-                          borderRadius: 10,
-                          border: "1px solid var(--fm-border)",
+                          borderRadius: "var(--fm-radius-sm)",
+                          border: "1px solid var(--fm-card-border)",
                           backgroundColor: "var(--fm-surface)",
                           fontSize: 12,
-                          boxShadow: "0 2px 8px rgba(0,0,0,0.08)",
+                          boxShadow: "var(--fm-shadow-lg)",
                         }}
                         cursor={{ fill: "var(--fm-black-04)" }}
                       />
@@ -519,16 +335,17 @@ export default function Reports() {
                     display: "flex",
                     justifyContent: "space-between",
                     alignItems: "center",
-                    py: 1,
-                    borderRadius: 2,
-                    bgcolor: "var(--fm-bg-soft)",
-                    px: 1.5,
+                    py: 1.25,
+                    borderRadius: "var(--fm-radius-sm)",
+                    bgcolor: "var(--fm-black-02)",
+                    border: "1px solid var(--fm-card-border)",
+                    px: 1.75,
                   }}
                 >
-                  <Typography variant="body2" sx={{ color: "var(--fm-text-secondary)", fontSize: "13px" }}>
+                  <Typography variant="body2" sx={{ color: "var(--fm-text-secondary)" }}>
                     Current cash
                   </Typography>
-                  <Typography variant="body2" sx={{ fontWeight: 700 }}>
+                  <Typography variant="body2" sx={{ fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>
                     ₹{Number(cashflow?.current_cash).toFixed(2)}
                   </Typography>
                 </Box>
@@ -537,14 +354,14 @@ export default function Reports() {
                     const color = b.projected_balance >= 0 ? "var(--fm-success)" : "var(--fm-danger)";
                     return (
                       <Card key={b.days} sx={{ width: "100%", minWidth: "180px", flexBasis: "30%" }}>
-                        <CardContent sx={{ p: 1.25, "&:last-child": { pb: 1.25 } }}>
-                          <Typography variant="caption" sx={{ color: "var(--fm-text-secondary)", fontSize: "11px" }}>
+                        <CardContent sx={{ p: 1.75, "&:last-child": { pb: 1.75 } }}>
+                          <Typography className="fm-micro" sx={{ color: "var(--fm-text-soft)" }}>
                             {b.days}-day view
                           </Typography>
-                          <Typography sx={{ fontWeight: 700, fontSize: "18px", color, mt: 0.5 }}>
+                          <Typography sx={{ fontWeight: 750, fontSize: "18px", color, mt: 0.75, fontVariantNumeric: "tabular-nums" }}>
                             ₹{Number(b.projected_balance).toFixed(2)}
                           </Typography>
-                          <Typography variant="caption" sx={{ color: "var(--fm-text-secondary)", fontSize: "11px", display: "block" }}>
+                          <Typography variant="caption" sx={{ color: "var(--fm-text-secondary)", display: "block", mt: 0.5 }}>
                             In +₹{Number(b.incoming).toFixed(2)} / Out −₹{Number(b.outgoing).toFixed(2)}
                           </Typography>
                         </CardContent>
@@ -568,7 +385,7 @@ export default function Reports() {
                 value={taxRate}
                 onChange={(e) => setTaxRate(e.target.value)}
                 inputProps={{ min: 0, step: 0.5 }}
-                sx={{ width: 120, "& .MuiFormControlLabel-root": { fontSize: "12px" } }}
+                sx={{ width: 118 }}
               />
             }
             sx={{ minHeight: 240 }}
@@ -578,32 +395,32 @@ export default function Reports() {
                 {[1, 2, 3].map((i) => <Skeleton key={i} variant="rounded" height={36} />)}
               </Box>
             ) : (
-              <Box sx={{ display: "flex", flexDirection: "column", gap: 1.1 }}>
+              <Box sx={{ display: "flex", flexDirection: "column", gap: 1.25 }}>
                 <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                  <Typography variant="body2" sx={{ color: "var(--fm-text-secondary)", fontSize: "13px" }}>GST collectible</Typography>
-                  <Typography variant="body2" sx={{ fontWeight: 700 }}>₹{Number(tax?.gst_collectible).toFixed(2)}</Typography>
+                  <Typography variant="body2" sx={{ color: "var(--fm-text-secondary)" }}>GST collectible</Typography>
+                  <Typography variant="body2" sx={{ fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>₹{Number(tax?.gst_collectible).toFixed(2)}</Typography>
                 </Box>
                 <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                  <Typography variant="body2" sx={{ color: "var(--fm-text-secondary)", fontSize: "13px" }}>Receipts (income)</Typography>
-                  <Typography variant="body2" sx={{ fontWeight: 600 }}>₹{Number(tax?.receipts).toFixed(2)}</Typography>
+                  <Typography variant="body2" sx={{ color: "var(--fm-text-secondary)" }}>Receipts (income)</Typography>
+                  <Typography variant="body2" sx={{ fontWeight: 650, fontVariantNumeric: "tabular-nums" }}>₹{Number(tax?.receipts).toFixed(2)}</Typography>
                 </Box>
                 <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                  <Typography variant="body2" sx={{ color: "var(--fm-text-secondary)", fontSize: "13px" }}>Deductible expenses</Typography>
-                  <Typography variant="body2" sx={{ fontWeight: 600 }}>₹{Number(tax?.deductible_expenses).toFixed(2)}</Typography>
+                  <Typography variant="body2" sx={{ color: "var(--fm-text-secondary)" }}>Deductible expenses</Typography>
+                  <Typography variant="body2" sx={{ fontWeight: 650, fontVariantNumeric: "tabular-nums" }}>₹{Number(tax?.deductible_expenses).toFixed(2)}</Typography>
                 </Box>
-                <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid var(--fm-border)", pb: 0.75 }}>
-                  <Typography variant="body2" sx={{ color: "var(--fm-text-secondary)", fontSize: "13px" }}>Taxable income</Typography>
-                  <Typography variant="body2" sx={{ fontWeight: 700 }}>₹{Number(tax?.taxable_income).toFixed(2)}</Typography>
+                <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid var(--fm-card-border)", pb: 1 }}>
+                  <Typography variant="body2" sx={{ color: "var(--fm-text-secondary)" }}>Taxable income</Typography>
+                  <Typography variant="body2" sx={{ fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>₹{Number(tax?.taxable_income).toFixed(2)}</Typography>
                 </Box>
                 <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                  <Typography variant="body2" sx={{ color: "var(--fm-text-secondary)", fontSize: "13px" }}>
+                  <Typography variant="body2" sx={{ color: "var(--fm-text-secondary)" }}>
                     Estimated income tax ({Number(tax?.income_tax_rate || 0).toFixed(0)}%)
                   </Typography>
-                  <Typography variant="body2" sx={{ fontWeight: 700, color: "var(--fm-warning-bright)" }}>
+                  <Typography variant="body2" sx={{ fontWeight: 700, color: "var(--fm-warning)", fontVariantNumeric: "tabular-nums" }}>
                     ₹{Number(tax?.estimated_income_tax).toFixed(2)}
                   </Typography>
                 </Box>
-                <Typography variant="caption" sx={{ color: "var(--fm-text-secondary)", lineHeight: 1.5, fontSize: "11px" }}>
+                <Typography variant="caption" sx={{ color: "var(--fm-text-subtle)", lineHeight: 1.55, mt: 0.5 }}>
                   Estimates only — set your effective income-tax rate (%) above, then consult a CA. GST here is the tax already applied on invoices for {month}.
                 </Typography>
               </Box>

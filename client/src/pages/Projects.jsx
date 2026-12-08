@@ -4,8 +4,6 @@ import { useFormik } from "formik";
 import * as Yup from "yup";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
-import Card from "@mui/material/Card";
-import CardContent from "@mui/material/CardContent";
 import Button from "@mui/material/Button";
 import Chip from "@mui/material/Chip";
 import Table from "@mui/material/Table";
@@ -32,8 +30,12 @@ import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import LinkIcon from "@mui/icons-material/Link";
 import WorkIcon from "@mui/icons-material/Work";
 import FolderOpenIcon from "@mui/icons-material/FolderOpen";
+import TrendingUpIcon from "@mui/icons-material/TrendingUp";
+import PaidOutlinedIcon from "@mui/icons-material/PaidOutlined";
 import EmptyState from "../components/EmptyState.jsx";
 import DateField from "../components/DateField.jsx";
+import DataCard from "../components/DataCard.jsx";
+import TableSkeleton from "../components/TableSkeleton.jsx";
 
 import PageHeader from "../components/PageHeader.jsx";
 import StatCard from "../components/StatCard.jsx";
@@ -57,12 +59,13 @@ function pricingLabel(p) {
 
 export default function Projects() {
   const dispatch = useDispatch();
-  const { items, unassigned, total, loading } = useSelector((s) => s.projects);
+  const { items, unassigned, loading } = useSelector((s) => s.projects);
   const companies = useSelector((s) => s.companies.items);
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [linkProject, setLinkProject] = useState(null);
+  const [linkLoading, setLinkLoading] = useState(false);
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(10);
 
@@ -149,7 +152,8 @@ export default function Projects() {
 
   const openLink = (p) => {
     setLinkProject(p);
-    dispatch(fetchUnassignedTransactions({ company_id: p.company_id }));
+    setLinkLoading(true);
+    dispatch(fetchUnassignedTransactions({ company_id: p.company_id })).finally(() => setLinkLoading(false));
   };
 
   const handleFormClose = () => {
@@ -184,111 +188,111 @@ export default function Projects() {
           <StatCard title="Projects" value={items.length} currency={false} icon={<WorkIcon />} loading={loading} />
         </Grid>
         <Grid item xs={6} sm={3}>
-          <StatCard title="Active" value={activeCount} currency={false} icon={<WorkIcon />} loading={loading} />
+          <StatCard title="Active" value={activeCount} currency={false} icon={<FolderOpenIcon />} loading={loading} />
         </Grid>
         <Grid item xs={6} sm={3}>
-          <StatCard title="Project Income" value={totalIncome} color="var(--fm-success)" icon={<WorkIcon />} loading={loading} />
+          <StatCard title="Project Income" value={totalIncome} color="var(--fm-success)" icon={<TrendingUpIcon />} loading={loading} />
         </Grid>
         <Grid item xs={6} sm={3}>
-          <StatCard title="Project Profit" value={totalProfit} color={totalProfit >= 0 ? "var(--fm-success)" : "var(--fm-danger)"} icon={<WorkIcon />} loading={loading} />
+          <StatCard title="Project Profit" value={totalProfit} color={totalProfit >= 0 ? "var(--fm-success)" : "var(--fm-danger)"} icon={<PaidOutlinedIcon />} loading={loading} />
         </Grid>
       </Grid>
 
-      <Card>
-        <CardContent sx={{ p: 0, "&:last-child": { pb: 0 } }}>
-          <TableContainer>
-            <Table>
-              <TableHead>
+      <DataCard title="Project list" subtitle={items.length ? `${items.length} ${items.length === 1 ? "project" : "projects"}` : undefined}>
+        <TableContainer>
+          <Table>
+            <TableHead>
+              <TableRow>
+                <TableCell>Project</TableCell>
+                <TableCell sx={{ display: { xs: "none", sm: "table-cell" } }}>Company</TableCell>
+                <TableCell sx={{ display: { xs: "none", lg: "table-cell" } }}>Sector</TableCell>
+                <TableCell sx={{ display: { xs: "none", lg: "table-cell" } }}>Pricing</TableCell>
+                <TableCell>Status</TableCell>
+                <TableCell align="right" sx={{ display: { xs: "none", sm: "table-cell" } }}>Income</TableCell>
+                <TableCell align="right" sx={{ display: { xs: "none", md: "table-cell" } }}>Expenses</TableCell>
+                <TableCell align="right">Profit</TableCell>
+                <TableCell align="right">Actions</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {loading && items.length === 0 ? (
+                <TableSkeleton columns={9} rows={4} />
+              ) : items.length === 0 ? (
                 <TableRow>
-                  <TableCell>Project</TableCell>
-                  <TableCell>Company</TableCell>
-                  <TableCell>Sector</TableCell>
-                  <TableCell>Pricing</TableCell>
-                  <TableCell>Status</TableCell>
-                  <TableCell align="right">Income</TableCell>
-                  <TableCell align="right">Expenses</TableCell>
-                  <TableCell align="right">Profit</TableCell>
-                  <TableCell align="right">Actions</TableCell>
+                  <TableCell colSpan={9}>
+                    <EmptyState icon={<FolderOpenIcon />} title="No projects yet" subtitle="Create a project to track service sector, pricing and profit separately." />
+                  </TableCell>
                 </TableRow>
-              </TableHead>
-              <TableBody>
-                {items.length === 0 ? (
-                  <TableRow>
-                    <TableCell colSpan={9}>
-                      <EmptyState icon={<FolderOpenIcon />} title="No projects yet" subtitle="Create a project to track service sector, pricing and profit separately." />
+              ) : (
+                items
+                  .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
+                  .map((p) => (
+                  <TableRow key={p.id} hover>
+                    <TableCell sx={{ fontWeight: 650 }}>{p.name}</TableCell>
+                    <TableCell sx={{ display: { xs: "none", sm: "table-cell" } }}>{p.company_name || p.company_id}</TableCell>
+                    <TableCell sx={{ display: { xs: "none", lg: "table-cell" } }}>{p.service_sector || "\u2014"}</TableCell>
+                    <TableCell sx={{ display: { xs: "none", lg: "table-cell" } }}>{pricingLabel(p)}</TableCell>
+                    <TableCell>
+                      <Chip size="small" color={STATUS_COLORS[p.status] || "default"} label={p.status || "active"} />
+                    </TableCell>
+                    <TableCell align="right" sx={{ color: "var(--fm-success)", whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums", display: { xs: "none", sm: "table-cell" } }}>
+                      ₹{Number(p.analytics?.income || 0).toFixed(2)}
+                    </TableCell>
+                    <TableCell align="right" sx={{ color: "var(--fm-danger)", whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums", display: { xs: "none", md: "table-cell" } }}>
+                      ₹{Number(p.analytics?.expenses || 0).toFixed(2)}
+                    </TableCell>
+                    <TableCell
+                      align="right"
+                      sx={{
+                        fontWeight: 650,
+                        color: (p.analytics?.profit || 0) >= 0 ? "var(--fm-success)" : "var(--fm-danger)",
+                        whiteSpace: "nowrap",
+                        fontVariantNumeric: "tabular-nums",
+                      }}
+                    >
+                      ₹{Number(p.analytics?.profit || 0).toFixed(2)}
+                    </TableCell>
+                    <TableCell align="right">
+                      <Tooltip title="Link transactions">
+                        <IconButton size="small" onClick={() => openLink(p)}>
+                          <LinkIcon fontSize="small" />
+                        </IconButton>
+                      </Tooltip>
+                      <Tooltip title="Edit">
+                        <IconButton size="small" onClick={() => openEdit(p)}>
+                          <EditOutlinedIcon fontSize="small" />
+                        </IconButton>
+                      </Tooltip>
+                      <Tooltip title="Delete">
+                        <IconButton size="small" color="error" onClick={() => remove(p.id)}>
+                          <DeleteOutlineIcon fontSize="small" />
+                        </IconButton>
+                      </Tooltip>
                     </TableCell>
                   </TableRow>
-                ) : (
-                  items
-                    .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
-                    .map((p) => (
-                    <TableRow key={p.id} hover>
-                      <TableCell sx={{ fontWeight: 600 }}>{p.name}</TableCell>
-                      <TableCell>{p.company_name || p.company_id}</TableCell>
-                      <TableCell>{p.service_sector || "\u2014"}</TableCell>
-                      <TableCell>{pricingLabel(p)}</TableCell>
-                      <TableCell>
-                        <Chip size="small" color={STATUS_COLORS[p.status] || "default"} label={p.status || "active"} />
-                      </TableCell>
-                      <TableCell align="right" sx={{ color: "var(--fm-success)", fontSize: "12px", whiteSpace: "nowrap" }}>
-                        ₹{Number(p.analytics?.income || 0).toFixed(2)}
-                      </TableCell>
-                      <TableCell align="right" sx={{ color: "var(--fm-danger)", fontSize: "12px", whiteSpace: "nowrap" }}>
-                        ₹{Number(p.analytics?.expenses || 0).toFixed(2)}
-                      </TableCell>
-                      <TableCell
-                        align="right"
-                        sx={{
-                          fontWeight: 600,
-                          color: (p.analytics?.profit || 0) >= 0 ? "var(--fm-success)" : "var(--fm-danger)",
-                          fontSize: "12px",
-                          whiteSpace: "nowrap",
-                        }}
-                      >
-                        ₹{Number(p.analytics?.profit || 0).toFixed(2)}
-                      </TableCell>
-                      <TableCell align="right">
-                        <Tooltip title="Link transactions">
-                          <IconButton size="small" onClick={() => openLink(p)}>
-                            <LinkIcon fontSize="small" />
-                          </IconButton>
-                        </Tooltip>
-                        <Tooltip title="Edit">
-                          <IconButton size="small" onClick={() => openEdit(p)}>
-                            <EditOutlinedIcon fontSize="small" />
-                          </IconButton>
-                        </Tooltip>
-                        <Tooltip title="Delete">
-                          <IconButton size="small" color="error" onClick={() => remove(p.id)}>
-                            <DeleteOutlineIcon fontSize="small" />
-                          </IconButton>
-                        </Tooltip>
-                      </TableCell>
-                    </TableRow>
-                  ))
-                )}
-              </TableBody>
-            </Table>
-          </TableContainer>
-          <TablePagination
-            component="div"
-            count={total}
-            page={page}
-            onPageChange={(e, p) => setPage(p)}
-            rowsPerPage={rowsPerPage}
-            onRowsPerPageChange={(e) => {
-              setRowsPerPage(parseInt(e.target.value, 10));
-              setPage(0);
-            }}
-          />
-        </CardContent>
-      </Card>
+                ))
+              )}
+            </TableBody>
+          </Table>
+        </TableContainer>
+        <TablePagination
+          component="div"
+          count={items.length}
+          page={page}
+          onPageChange={(e, p) => setPage(p)}
+          rowsPerPage={rowsPerPage}
+          onRowsPerPageChange={(e) => {
+            setRowsPerPage(parseInt(e.target.value, 10));
+            setPage(0);
+          }}
+        />
+      </DataCard>
 
       {/* Create / Edit dialog */}
       <Dialog open={dialogOpen} onClose={handleFormClose} maxWidth="sm" fullWidth>
         <DialogTitle>{editing ? "Edit Project" : "New Project"}</DialogTitle>
         <DialogContent>
-          <Box sx={{ display: "flex", flexDirection: "column", gap: 2, pt: 1 }}>
+          <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" }, gap: 2, pt: 0.5 }}>
             <TextField
               select
               label="Company *"
@@ -310,8 +314,8 @@ export default function Projects() {
               error={formik.touched.name && Boolean(formik.errors.name)}
               helperText={formik.touched.name && formik.errors.name}
             />
-            <TextField label="Service sector (e.g. Software, Design, Consulting)" fullWidth {...formik.getFieldProps("service_sector")} />
-            <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
+            <TextField label="Service sector (e.g. Software, Design)" fullWidth {...formik.getFieldProps("service_sector")} sx={{ gridColumn: { sm: "1 / -1" } }} />
+            <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, gridColumn: "1 / -1" }}>
               <Typography variant="body2" sx={{ color: "var(--fm-text-secondary)", minWidth: 90 }}>
                 Pricing
               </Typography>
@@ -326,7 +330,6 @@ export default function Projects() {
                     formik.setFieldValue("fixed_price", "");
                   }
                 }}
-                sx={{ "& .MuiToggleButton-root": { textTransform: "none", px: 2, fontSize: "13px" } }}
               >
                 <ToggleButton value="fixed">Fixed Price</ToggleButton>
                 <ToggleButton value="hourly">Hourly</ToggleButton>
@@ -337,7 +340,6 @@ export default function Projects() {
                 label="Fixed price (₹)"
                 type="number"
                 fullWidth
-                size="small"
                 {...formik.getFieldProps("fixed_price")}
                 inputProps={{ min: 0 }}
                 error={formik.touched.fixed_price && Boolean(formik.errors.fixed_price)}
@@ -348,7 +350,6 @@ export default function Projects() {
                 label="Hourly rate (₹)"
                 type="number"
                 fullWidth
-                size="small"
                 {...formik.getFieldProps("hourly_rate")}
                 inputProps={{ min: 0, step: 0.5 }}
                 error={formik.touched.hourly_rate && Boolean(formik.errors.hourly_rate)}
@@ -372,30 +373,33 @@ export default function Projects() {
               label="Status"
               fullWidth
               {...formik.getFieldProps("status")}
+              sx={{ gridColumn: { sm: "1 / -1" } }}
             >
               <MenuItem value="active">Active</MenuItem>
               <MenuItem value="paused">Paused</MenuItem>
               <MenuItem value="completed">Completed</MenuItem>
             </TextField>
-            <TextField label="Notes" fullWidth multiline minRows={2} {...formik.getFieldProps("notes")} />
+            <TextField label="Notes" fullWidth multiline minRows={2} {...formik.getFieldProps("notes")} sx={{ gridColumn: { sm: "1 / -1" } }} />
           </Box>
         </DialogContent>
-        <DialogActions sx={{ px: 3, pb: 2 }}>
+        <DialogActions>
           <Button onClick={handleFormClose}>Cancel</Button>
           <Button variant="contained" onClick={formik.handleSubmit} disabled={!formik.isValid}>
-            {editing ? "Save" : "Create"}
+            {editing ? "Save changes" : "Create project"}
           </Button>
         </DialogActions>
       </Dialog>
 
       {/* Link transactions dialog */}
       <Dialog open={Boolean(linkProject)} onClose={() => setLinkProject(null)} maxWidth="sm" fullWidth>
-        <DialogTitle>Link transactions to "{linkProject?.name}"</DialogTitle>
+        <DialogTitle>Link transactions{linkProject?.name ? ` to ${linkProject.name}` : ""}</DialogTitle>
         <DialogContent>
-          {unassigned.length === 0 ? (
+          {linkLoading ? (
             <Typography sx={{ py: 3, textAlign: "center", color: "var(--fm-text-secondary)" }}>
-              No unassigned transactions for this company.
+              Loading transactions…
             </Typography>
+          ) : unassigned.length === 0 ? (
+            <EmptyState dense icon={<LinkIcon />} title="Nothing to link" subtitle="No unassigned transactions for this company." />
           ) : (
             <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
               {unassigned.map((t) => (
@@ -405,14 +409,15 @@ export default function Projects() {
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "space-between",
-                    border: "1px solid var(--fm-border)",
-                    borderRadius: 2,
-                    px: 1.5,
-                    py: 1,
+                    gap: 1.5,
+                    border: "1px solid var(--fm-card-border)",
+                    borderRadius: "var(--fm-radius-md)",
+                    px: 1.75,
+                    py: 1.25,
                   }}
                 >
                   <Box sx={{ minWidth: 0 }}>
-                    <Typography sx={{ fontSize: 13, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                    <Typography sx={{ fontSize: 13, fontWeight: 650, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                       {t.description || t.category || "Transaction"}
                     </Typography>
                     <Typography sx={{ fontSize: 11, color: "var(--fm-text-secondary)" }}>{t.date}</Typography>
@@ -421,9 +426,10 @@ export default function Projects() {
                     <Typography
                       sx={{
                         fontSize: 13,
-                        fontWeight: 600,
+                        fontWeight: 650,
                         color: t.type === "credit" ? "var(--fm-success)" : "var(--fm-danger)",
                         whiteSpace: "nowrap",
+                        fontVariantNumeric: "tabular-nums",
                       }}
                     >
                       ₹{Number(t.amount).toFixed(2)}
@@ -443,7 +449,7 @@ export default function Projects() {
             </Box>
           )}
         </DialogContent>
-        <DialogActions sx={{ px: 3, pb: 2 }}>
+        <DialogActions>
           <Button onClick={() => setLinkProject(null)}>Done</Button>
         </DialogActions>
       </Dialog>

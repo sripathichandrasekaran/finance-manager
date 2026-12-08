@@ -17,10 +17,10 @@ import { markRead, markAllRead, fetchNotifications, fetchUnreadCount } from "../
 import { timeAgo } from "../utils/timezone.js";
 
 const TYPE_META = {
-  reminder: { Icon: ReportProblemIcon, color: "#f59e0b" },
-  budget: { Icon: ReportProblemIcon, color: "#ef4444" },
-  ai: { Icon: AutoAwesomeIcon, color: "#A9A0F2" },
-  system: { Icon: AutoAwesomeIcon, color: "#10b981" },
+  reminder: { Icon: ReportProblemIcon, color: "var(--fm-warning)" },
+  budget: { Icon: ReportProblemIcon, color: "var(--fm-danger)" },
+  ai: { Icon: AutoAwesomeIcon, color: "var(--fm-primary)" },
+  system: { Icon: AutoAwesomeIcon, color: "var(--fm-success)" },
 };
 
 export default function NotificationBell() {
@@ -77,16 +77,15 @@ export default function NotificationBell() {
         <IconButton
           aria-label="notifications"
           onClick={handleOpen}
-          sx={{
-            width: 40,
-            height: 40,
-            color: "var(--fm-text-secondary)",
-            border: "1px solid var(--fm-border)",
-            bgcolor: "var(--fm-surface)",
-            backdropFilter: "blur(8px)",
-            transition: "all 0.15s ease",
-            "&:hover": { bgcolor: "var(--fm-bg-hover)", color: "var(--fm-text-primary)" },
-          }}
+            sx={{
+              width: 36,
+              height: 36,
+              color: "var(--fm-text-secondary)",
+              border: "1px solid var(--fm-card-border)",
+              bgcolor: "transparent",
+              transition: "all 0.15s ease",
+              "&:hover": { bgcolor: "var(--fm-black-04)", color: "var(--fm-text-primary)" },
+            }}
         >
           <Badge
             badgeContent={unread}
@@ -121,7 +120,7 @@ export default function NotificationBell() {
               width: 360,
               maxHeight: "calc(100vh - 80px)",
               borderRadius: "var(--fm-radius-lg, 14px)",
-              border: "1px solid var(--fm-border)",
+              border: "1px solid var(--fm-card-border)",
               bgcolor: "var(--fm-surface)",
               boxShadow: "0 18px 50px rgba(0,0,0,0.25)",
               overflow: "hidden",
@@ -137,7 +136,7 @@ export default function NotificationBell() {
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            borderBottom: "1px solid var(--fm-border)",
+            borderBottom: "1px solid var(--fm-card-border)",
           }}
         >
           <Typography sx={{ fontWeight: 700, fontSize: 14, color: "var(--fm-text-primary)" }}>
@@ -152,7 +151,7 @@ export default function NotificationBell() {
             <Button
               size="small"
               onClick={handleMarkAll}
-              sx={{ fontSize: 12, textTransform: "none", color: "var(--fm-brand, #5B4BD4)", minWidth: 0, p: 0.5 }}
+              sx={{ fontSize: 12, textTransform: "none", color: "var(--fm-text-primary)", minWidth: 0, p: 0.5 }}
             >
               Mark all read
             </Button>
@@ -184,9 +183,9 @@ export default function NotificationBell() {
                   py: 1.5,
                   cursor: "pointer",
                   transition: "background 0.12s ease",
-                  bgcolor: n.read ? "transparent" : "rgba(91,75,212,0.08)",
+                  bgcolor: n.read ? "transparent" : "var(--fm-primary-soft)",
                   "&:hover": { bgcolor: "var(--fm-bg-hover)" },
-                  borderBottom: "1px solid var(--fm-border)",
+                  borderBottom: "1px solid var(--fm-card-border)",
                 }}
               >
                 <Box
@@ -197,7 +196,7 @@ export default function NotificationBell() {
                     flexShrink: 0,
                     display: "grid",
                     placeItems: "center",
-                    bgcolor: `${color}1a`,
+                    bgcolor: "var(--fm-black-04)",
                     color,
                   }}
                 >
@@ -228,7 +227,7 @@ export default function NotificationBell() {
                   </Typography>
                 </Box>
                 {!n.read && (
-                  <CheckCircleOutlineIcon sx={{ fontSize: 14, color: "var(--fm-brand, #5B4BD4)", alignSelf: "center", opacity: 0.7 }} />
+                  <CheckCircleOutlineIcon sx={{ fontSize: 14, color: "var(--fm-primary)", alignSelf: "center", opacity: 0.7 }} />
                 )}
               </Box>
             );

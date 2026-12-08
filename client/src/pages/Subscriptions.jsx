@@ -2,8 +2,6 @@ import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
-import Card from "@mui/material/Card";
-import CardContent from "@mui/material/CardContent";
 import Button from "@mui/material/Button";
 import Chip from "@mui/material/Chip";
 import Table from "@mui/material/Table";
@@ -30,6 +28,8 @@ import PlayCircleOutlineIcon from "@mui/icons-material/PlayCircleOutline";
 import AutorenewIcon from "@mui/icons-material/Autorenew";
 import EmptyState from "../components/EmptyState.jsx";
 import DateField from "../components/DateField.jsx";
+import DataCard from "../components/DataCard.jsx";
+import TableSkeleton from "../components/TableSkeleton.jsx";
 
 import { fetchSubscriptions, createSubscription, updateSubscription, deleteSubscription } from "../store/slices/subscriptionsSlice.js";
 import { fetchCompanies } from "../store/slices/companiesSlice.js";
@@ -37,6 +37,7 @@ import PageHeader from "../components/PageHeader.jsx";
 import { todayISO } from "../utils/timezone.js";
 
 const CYCLES = ["daily", "weekly", "monthly", "yearly"];
+const CYCLE_SUFFIX = { daily: "/day", weekly: "/wk", monthly: "/mo", yearly: "/yr" };
 
 export default function Subscriptions() {
   const dispatch = useDispatch();
@@ -86,7 +87,7 @@ export default function Subscriptions() {
     <Box>
       <PageHeader
         title="Subscriptions"
-        description={`Recurring payments \u2022 Monthly total: ₹${totalAmount.toFixed(2)}`}
+        description={`Recurring payments \u2022 \u20b9${totalAmount.toFixed(2)} active plan value`}
         actions={
           <Button variant="contained" startIcon={<AddIcon />} onClick={() => setDialogOpen(true)}>
             Add Subscription
@@ -94,113 +95,120 @@ export default function Subscriptions() {
         }
       />
 
-      <Card>
-        <CardContent sx={{ p: 0, "&:last-child": { pb: 0 } }}>
-          <TableContainer>
-            <Table>
-              <TableHead>
+      <DataCard
+        title="Recurring plans"
+        subtitle={total ? `${total} ${total === 1 ? "plan" : "plans"}` : undefined}
+      >
+        <TableContainer>
+          <Table>
+            <TableHead>
+              <TableRow>
+                <TableCell>Name</TableCell>
+                <TableCell sx={{ display: { xs: "none", md: "table-cell" } }}>Cycle</TableCell>
+                <TableCell sx={{ display: { xs: "none", lg: "table-cell" } }}>Company</TableCell>
+                <TableCell sx={{ display: { xs: "none", sm: "table-cell" } }}>Next billing</TableCell>
+                <TableCell align="center" sx={{ display: { xs: "none", md: "table-cell" } }}>Paid</TableCell>
+                <TableCell align="right">Amount</TableCell>
+                <TableCell sx={{ display: { xs: "none", sm: "table-cell" } }}>Status</TableCell>
+                <TableCell align="right">Actions</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {loading && items.length === 0 ? (
+                <TableSkeleton columns={8} rows={4} />
+              ) : items.length === 0 ? (
                 <TableRow>
-                  <TableCell>Name</TableCell>
-                  <TableCell>Cycle</TableCell>
-                  <TableCell>Company</TableCell>
-                  <TableCell>Next billing</TableCell>
-                  <TableCell align="center">Paid</TableCell>
-                  <TableCell align="right">Amount</TableCell>
-                  <TableCell align="right">Status / Actions</TableCell>
+                  <TableCell colSpan={8}>
+                    <EmptyState icon={<AutorenewIcon />} title="No subscriptions yet" subtitle="Track recurring bills to stay on top of your monthly spend." />
+                  </TableCell>
                 </TableRow>
-              </TableHead>
-              <TableBody>
-                {items.length === 0 ? (
-                  <TableRow>
-                    <TableCell colSpan={7}>
-                      <EmptyState icon={<AutorenewIcon />} title="No subscriptions yet" subtitle="Track recurring bills to stay on top of your monthly spend." />
+              ) : (
+                items
+                  .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
+                  .map((s) => (
+                  <TableRow key={s.id} hover>
+                    <TableCell sx={{ fontWeight: 650 }}>{s.name}</TableCell>
+                    <TableCell sx={{ display: { xs: "none", md: "table-cell" } }}>
+                      <Chip label={s.billing_cycle} size="small" variant="outlined" />
+                    </TableCell>
+                    <TableCell sx={{ display: { xs: "none", lg: "table-cell" } }}>
+                      {s.company_id ? (
+                        <Chip
+                          label={companies.find((c) => c.id === s.company_id)?.name || "\u2014"}
+                          size="small"
+                          variant="outlined"
+                        />
+                      ) : (
+                        "\u2014"
+                      )}
+                    </TableCell>
+                    <TableCell sx={{ whiteSpace: "nowrap", color: "var(--fm-text-secondary)", display: { xs: "none", sm: "table-cell" } }}>{s.next_billing}</TableCell>
+                    <TableCell align="center" sx={{ display: { xs: "none", md: "table-cell" } }}>
+                      <Tooltip title={s.paid ? "Mark unpaid" : "Mark as paid"}>
+                        <Checkbox
+                          checked={!!s.paid}
+                          disabled={!s.active}
+                          color="success"
+                          onChange={() => togglePaid(s)}
+                          size="small"
+                        />
+                      </Tooltip>
+                    </TableCell>
+                    <TableCell align="right" sx={{ fontWeight: 650, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>
+                      ₹{Number(s.amount).toFixed(2)}{CYCLE_SUFFIX[s.billing_cycle] || ""}
+                    </TableCell>
+                    <TableCell sx={{ display: { xs: "none", sm: "table-cell" } }}>
+                      <Chip
+                        size="small"
+                        color={s.active ? "success" : "default"}
+                        label={s.active ? "Active" : "Paused"}
+                      />
+                    </TableCell>
+                    <TableCell align="right">
+                      <Tooltip title={s.active ? "Pause" : "Activate"}>
+                        <IconButton size="small" onClick={() => toggleActive(s)}>
+                          {s.active ? (
+                            <PauseCircleOutlineIcon fontSize="small" />
+                          ) : (
+                            <PlayCircleOutlineIcon fontSize="small" />
+                          )}
+                        </IconButton>
+                      </Tooltip>
+                      <Tooltip title="Delete">
+                        <IconButton size="small" color="error" onClick={() => remove(s.id)}>
+                          <DeleteOutlineIcon fontSize="small" />
+                        </IconButton>
+                      </Tooltip>
                     </TableCell>
                   </TableRow>
-                ) : (
-                  items
-                    .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
-                    .map((s) => (
-                    <TableRow key={s.id} hover>
-                      <TableCell sx={{ fontWeight: 600 }}>{s.name}</TableCell>
-                      <TableCell>
-                        <Chip label={s.billing_cycle} size="small" variant="outlined" />
-                      </TableCell>
-                      <TableCell>
-                        {s.company_id ? (
-                          <Chip
-                            label={companies.find((c) => c.id === s.company_id)?.name || "\u2014"}
-                            size="small"
-                          />
-                        ) : (
-                          "\u2014"
-                        )}
-                      </TableCell>
-                      <TableCell>Next: {s.next_billing}</TableCell>
-                      <TableCell align="center">
-                        <Tooltip title={s.paid ? "Mark unpaid" : "Mark as paid"}>
-                          <Checkbox
-                            checked={!!s.paid}
-                            disabled={!s.active}
-                            color="success"
-                            onChange={() => togglePaid(s)}
-                            size="small"
-                          />
-                        </Tooltip>
-                      </TableCell>
-                      <TableCell align="right" sx={{ fontWeight: 600 }}>
-                        ₹{Number(s.amount).toFixed(2)}/mo
-                      </TableCell>
-                      <TableCell align="right">
-                        <Chip
-                          size="small"
-                          color={s.active ? "success" : "default"}
-                          label={s.active ? "Active" : "Paused"}
-                          sx={{ mr: 1 }}
-                        />
-                        <Tooltip title={s.active ? "Pause" : "Activate"}>
-                          <IconButton size="small" onClick={() => toggleActive(s)}>
-                            {s.active ? (
-                              <PauseCircleOutlineIcon fontSize="small" />
-                            ) : (
-                              <PlayCircleOutlineIcon fontSize="small" />
-                            )}
-                          </IconButton>
-                        </Tooltip>
-                        <Tooltip title="Delete">
-                          <IconButton size="small" color="error" onClick={() => remove(s.id)}>
-                            <DeleteOutlineIcon fontSize="small" />
-                          </IconButton>
-                        </Tooltip>
-                      </TableCell>
-                    </TableRow>
-                  ))
-                )}
-              </TableBody>
-            </Table>
-          </TableContainer>
-          <TablePagination
-            component="div"
-            count={total}
-            page={page}
-            onPageChange={(e, p) => setPage(p)}
-            rowsPerPage={rowsPerPage}
-            onRowsPerPageChange={(e) => {
-              setRowsPerPage(parseInt(e.target.value, 10));
-              setPage(0);
-            }}
-          />
-        </CardContent>
-      </Card>
+                ))
+              )}
+            </TableBody>
+          </Table>
+        </TableContainer>
+        <TablePagination
+          component="div"
+          count={total}
+          page={page}
+          onPageChange={(e, p) => setPage(p)}
+          rowsPerPage={rowsPerPage}
+          onRowsPerPageChange={(e) => {
+            setRowsPerPage(parseInt(e.target.value, 10));
+            setPage(0);
+          }}
+        />
+      </DataCard>
 
-      <Dialog open={dialogOpen} onClose={() => setDialogOpen(false)} maxWidth="xs" fullWidth>
+      <Dialog open={dialogOpen} onClose={() => setDialogOpen(false)} maxWidth="sm" fullWidth>
         <DialogTitle>Add Subscription</DialogTitle>
         <DialogContent>
-          {error && <Alert severity="error" sx={{ mb: 2, mt: 1 }}>{typeof error === 'string' ? error : 'An error occurred'}</Alert>}
-          <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+          {error && <Alert severity="error" sx={{ mb: 2, mt: 0.5 }}>{typeof error === 'string' ? error : 'An error occurred'}</Alert>}
+          <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" }, gap: 2, pt: 0.5 }}>
             <TextField
               label="Name (e.g. Netflix)"
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
+              sx={{ gridColumn: { sm: "1 / -1" } }}
             />
             <TextField
               label="Amount (₹)"
@@ -243,13 +251,14 @@ export default function Subscriptions() {
               type="number"
               value={form.reminder_days_before}
               onChange={(e) => setForm({ ...form, reminder_days_before: Number(e.target.value) })}
+              sx={{ gridColumn: { sm: "1 / -1" } }}
             />
           </Box>
         </DialogContent>
-        <DialogActions sx={{ px: 3, pb: 2 }}>
+        <DialogActions>
           <Button onClick={() => setDialogOpen(false)}>Cancel</Button>
           <Button variant="contained" onClick={handleSubmit} disabled={!form.name || !form.amount}>
-            Add
+            Add subscription
           </Button>
         </DialogActions>
       </Dialog>

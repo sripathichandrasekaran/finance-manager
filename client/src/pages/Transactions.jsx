@@ -5,7 +5,6 @@ import { useFormik } from "formik";
 import * as Yup from "yup";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
-import Card from "@mui/material/Card";
 import CardContent from "@mui/material/CardContent";
 import Button from "@mui/material/Button";
 import Chip from "@mui/material/Chip";
@@ -32,6 +31,9 @@ import ReceiptLongIcon from "@mui/icons-material/ReceiptLong";
 import SmartToyIcon from "@mui/icons-material/SmartToy";
 import EmptyState from "../components/EmptyState.jsx";
 import DateField from "../components/DateField.jsx";
+import DataCard from "../components/DataCard.jsx";
+import FilterBar from "../components/FilterBar.jsx";
+import TableSkeleton from "../components/TableSkeleton.jsx";
 
 import { fetchTransactions, createTransaction, updateTransaction, deleteTransaction } from "../store/slices/transactionsSlice.js";
 import { fetchStats } from "../store/slices/dashboardSlice.js";
@@ -45,6 +47,14 @@ const DEFAULT_CATEGORIES = [
   "Food", "Transport", "Bills", "Shopping", "Entertainment", "Health",
   "Education", "Rent", "Subscriptions", "Salary", "Investment", "Other",
 ];
+
+function formatDate(value) {
+  if (!value) return "\u2014";
+  const date = new Date(`${value}T00:00:00`);
+  return Number.isNaN(date.getTime())
+    ? value
+    : date.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+}
 
 export default function Transactions() {
   const dispatch = useDispatch();
@@ -201,87 +211,81 @@ export default function Transactions() {
         }
       />
 
-      <Card sx={{ mb: 2 }}>
-        <CardContent>
-          <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1.5, alignItems: "center" }}>
-            <TextField
-              select
-              label="Type"
-              value={filters.type}
-              onChange={handleFilterChange("type")}
-              size="small"
-              sx={{ minWidth: 130 }}
-            >
-              <MenuItem value="">All types</MenuItem>
-              <MenuItem value="credit">Credit</MenuItem>
-              <MenuItem value="debit">Debit</MenuItem>
-              <MenuItem value="transfer">Transfer</MenuItem>
-            </TextField>
-            <TextField
-              select
-              label="Category"
-              value={filters.category}
-              onChange={handleFilterChange("category")}
-              size="small"
-              sx={{ minWidth: 140 }}
-            >
-              <MenuItem value="">All categories</MenuItem>
-              {activeCategories.map((c) => (
-                <MenuItem key={c} value={c}>{c}</MenuItem>
-              ))}
-            </TextField>
-            <TextField
-              select
-              label="Company"
-              value={filters.company_id}
-              onChange={handleFilterChange("company_id")}
-              size="small"
-              sx={{ minWidth: 150 }}
-            >
-              <MenuItem value="">All companies</MenuItem>
-              {companies.map((c) => (
-                <MenuItem key={c.id} value={c.id}>{c.name}</MenuItem>
-              ))}
-            </TextField>
-            <TextField
-              select
-              label="Account"
-              value={filters.bank_account_id}
-              onChange={handleFilterChange("bank_account_id")}
-              size="small"
-              sx={{ minWidth: 160 }}
-            >
-              <MenuItem value="">All accounts</MenuItem>
-              {bankAccounts.map((a) => (
-                <MenuItem key={a.id} value={a.id}>
-                  {a.name} {a.account_number ? `•••• ${a.account_number.slice(-4)}` : ""}
-                </MenuItem>
-              ))}
-            </TextField>
-            <Box sx={{ width: 150 }}>
-              <DateField
-                label="From"
-                value={filters.start_date}
-                onChange={(v) => { setFilters((f) => ({ ...f, start_date: v })); setPage(0); }}
-              />
-            </Box>
-            <Box sx={{ width: 150 }}>
-              <DateField
-                label="To"
-                value={filters.end_date}
-                onChange={(v) => { setFilters((f) => ({ ...f, end_date: v })); setPage(0); }}
-              />
-            </Box>
-            {hasActiveFilters && (
-              <Button size="small" onClick={handleClearFilters} sx={{ ml: "auto" }}>
-                Clear filters
-              </Button>
-            )}
-          </Box>
-        </CardContent>
-      </Card>
+      <FilterBar onClear={handleClearFilters} showClear={hasActiveFilters}>
+        <TextField
+          select
+          label="Type"
+          value={filters.type}
+          onChange={handleFilterChange("type")}
+          size="small"
+          sx={{ minWidth: 130 }}
+        >
+          <MenuItem value="">All types</MenuItem>
+          <MenuItem value="credit">Credit</MenuItem>
+          <MenuItem value="debit">Debit</MenuItem>
+          <MenuItem value="transfer">Transfer</MenuItem>
+        </TextField>
+        <TextField
+          select
+          label="Category"
+          value={filters.category}
+          onChange={handleFilterChange("category")}
+          size="small"
+          sx={{ minWidth: 140 }}
+        >
+          <MenuItem value="">All categories</MenuItem>
+          {activeCategories.map((c) => (
+            <MenuItem key={c} value={c}>{c}</MenuItem>
+          ))}
+        </TextField>
+        <TextField
+          select
+          label="Company"
+          value={filters.company_id}
+          onChange={handleFilterChange("company_id")}
+          size="small"
+          sx={{ minWidth: 150 }}
+        >
+          <MenuItem value="">All companies</MenuItem>
+          {companies.map((c) => (
+            <MenuItem key={c.id} value={c.id}>{c.name}</MenuItem>
+          ))}
+        </TextField>
+        <TextField
+          select
+          label="Account"
+          value={filters.bank_account_id}
+          onChange={handleFilterChange("bank_account_id")}
+          size="small"
+          sx={{ minWidth: 160 }}
+        >
+          <MenuItem value="">All accounts</MenuItem>
+          {bankAccounts.map((a) => (
+            <MenuItem key={a.id} value={a.id}>
+              {a.name} {a.account_number ? `•••• ${a.account_number.slice(-4)}` : ""}
+            </MenuItem>
+          ))}
+        </TextField>
+        <Box sx={{ width: 150 }}>
+          <DateField
+            label="From"
+            value={filters.start_date}
+            onChange={(v) => { setFilters((f) => ({ ...f, start_date: v })); setPage(0); }}
+          />
+        </Box>
+        <Box sx={{ width: 150 }}>
+          <DateField
+            label="To"
+            value={filters.end_date}
+            onChange={(v) => { setFilters((f) => ({ ...f, end_date: v })); setPage(0); }}
+          />
+        </Box>
+      </FilterBar>
 
-      <Card>
+      <DataCard
+        title="Ledger"
+        subtitle={`${total} transaction${total === 1 ? "" : "s"}`}
+      >
         <CardContent sx={{ p: 0, "&:last-child": { pb: 0 } }}>
           <TableContainer>
             <Table>
@@ -290,34 +294,30 @@ export default function Transactions() {
                   <TableCell>Date</TableCell>
                   <TableCell>Description</TableCell>
                   <TableCell>Category</TableCell>
-                  <TableCell>Company</TableCell>
-                  <TableCell>Project</TableCell>
-                  <TableCell>Account</TableCell>
+                  <TableCell sx={{ display: { xs: "none", lg: "table-cell" } }}>Company</TableCell>
+                  <TableCell sx={{ display: { xs: "none", lg: "table-cell" } }}>Project</TableCell>
+                  <TableCell sx={{ display: { xs: "none", lg: "table-cell" } }}>Account</TableCell>
                   <TableCell align="right">Amount</TableCell>
                   <TableCell align="right">Actions</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
                 {loading && items.length === 0 ? (
-                  <TableRow>
-                    <TableCell colSpan={7} align="center" sx={{ py: 4, color: "var(--fm-text-secondary)" }}>
-                      Loading...
-                    </TableCell>
-                  </TableRow>
+                  <TableSkeleton columns={8} rows={5} />
                 ) : items.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={7}>
+                    <TableCell colSpan={8} sx={{ p: 0 }}>
                       <EmptyState icon={<ReceiptLongIcon />} title="No transactions yet" subtitle="Add a transaction to start tracking income and expenses." />
                     </TableCell>
                   </TableRow>
                 ) : (
                   items.map((t) => (
                       <TableRow key={t.id} hover>
-                        <TableCell sx={{ whiteSpace: "nowrap" }}>{t.date}</TableCell>
-                        <TableCell>
+                        <TableCell sx={{ whiteSpace: "nowrap", color: "var(--fm-text-secondary)" }}>{formatDate(t.date)}</TableCell>
+                        <TableCell sx={{ minWidth: 180, maxWidth: 340 }}>
                           {t.description || "\u2014"}
                           {t.is_ai_categorized && (
-                            <Typography variant="caption" color="primary" sx={{ ml: 1 }}>
+                            <Typography variant="caption" color="primary" sx={{ ml: 1, fontWeight: 700 }}>
                               AI
                             </Typography>
                           )}
@@ -325,23 +325,29 @@ export default function Transactions() {
                         <TableCell>
                           <Chip label={t.category || "Other"} size="small" variant="outlined" />
                         </TableCell>
-                        <TableCell>
+                        <TableCell sx={{ display: { xs: "none", lg: "table-cell" } }}>
                           {t.company_id ? (
-                            <Chip label={companyName(t.company_id)} size="small" color="default" />
+                            <Typography sx={{ fontSize: 12.5, color: "var(--fm-text-secondary)" }}>
+                              {companyName(t.company_id)}
+                            </Typography>
                           ) : (
                             "\u2014"
                           )}
                         </TableCell>
-                        <TableCell>
+                        <TableCell sx={{ display: { xs: "none", lg: "table-cell" } }}>
                           {t.project_id ? (
-                            <Chip label={projectName(t.project_id)} size="small" variant="outlined" />
+                            <Typography sx={{ fontSize: 12.5, color: "var(--fm-text-secondary)" }}>
+                              {projectName(t.project_id)}
+                            </Typography>
                           ) : (
                             "\u2014"
                           )}
                         </TableCell>
-                        <TableCell>
+                        <TableCell sx={{ display: { xs: "none", lg: "table-cell" } }}>
                           {t.bank_account_id ? (
-                            <Chip label={bankAccounts.find((a) => a.id === t.bank_account_id)?.name || "Account"} size="small" color="primary" variant="outlined" />
+                            <Typography sx={{ fontSize: 12.5, color: "var(--fm-text-secondary)" }}>
+                              {bankAccounts.find((a) => a.id === t.bank_account_id)?.name || "Account"}
+                            </Typography>
                           ) : (
                             "\u2014"
                           )}
@@ -350,14 +356,16 @@ export default function Transactions() {
                           <Typography
                             variant="body2"
                             sx={{
-                              fontWeight: 600,
+                              fontWeight: 700,
+                              fontVariantNumeric: "tabular-nums",
+                              whiteSpace: "nowrap",
                               color: t.direction === "incoming" ? "var(--fm-success)" : "var(--fm-danger)",
                             }}
                           >
                             {t.direction === "incoming" ? "+" : "\u2212"}₹{Number(t.amount).toFixed(2)}
                           </Typography>
                         </TableCell>
-                        <TableCell align="right">
+                        <TableCell align="right" sx={{ whiteSpace: "nowrap" }}>
                           <Tooltip title="Edit">
                             <IconButton size="small" onClick={() => openEdit(t)} color="primary">
                               <EditOutlinedIcon fontSize="small" />
@@ -387,94 +395,96 @@ export default function Transactions() {
             }}
           />
         </CardContent>
-      </Card>
+      </DataCard>
 
-      <Dialog open={dialogOpen} onClose={handleFormClose} maxWidth="xs" fullWidth>
+      <Dialog open={dialogOpen} onClose={handleFormClose} maxWidth="sm" fullWidth>
         <DialogTitle>{editing ? "Edit Transaction" : "Add Transaction"}</DialogTitle>
         <DialogContent>
-          <Box sx={{ display: "flex", flexDirection: "column", gap: 2, pt: 1 }}>
+          <Box sx={{ display: "flex", flexDirection: "column", gap: 2, pt: 0.5 }}>
             {error && <Alert severity="error">{typeof error === 'string' ? error : 'An error occurred'}</Alert>}
-            <TextField
-              select
-              label="Type"
-              {...formik.getFieldProps("type")}
-              size="small"
-              fullWidth
-            >
-              <MenuItem value="debit">Debit (Spend)</MenuItem>
-              <MenuItem value="credit">Credit (Income)</MenuItem>
-            </TextField>
-            <TextField
-              label="Amount (₹)"
-              type="number"
-              {...formik.getFieldProps("amount")}
-              size="small"
-              fullWidth
-              error={formik.touched.amount && Boolean(formik.errors.amount)}
-              helperText={formik.touched.amount && formik.errors.amount}
-            />
-            <TextField
-              select
-              label="Category"
-              {...formik.getFieldProps("category")}
-              size="small"
-              fullWidth
-            >
-              {activeCategories.map((c) => (
-                <MenuItem key={c} value={c}>
-                  {c}
-                </MenuItem>
-              ))}
-            </TextField>
-            <TextField
-              select
-              label="Company (optional)"
-              {...formik.getFieldProps("company_id")}
-              onChange={(e) => {
-                formik.setFieldValue("company_id", e.target.value);
-                formik.setFieldValue("project_id", "");
-              }}
-              size="small"
-              fullWidth
-            >
-              <MenuItem value="">None</MenuItem>
-              {companies.map((c) => (
-                <MenuItem key={c.id} value={c.id}>
-                  {c.name}
-                </MenuItem>
-              ))}
-            </TextField>
-            <TextField
-              select
-              label="Project (optional)"
-              {...formik.getFieldProps("project_id")}
-              size="small"
-              fullWidth
-              disabled={!formik.values.company_id}
-            >
-              <MenuItem value="">None</MenuItem>
-              {projects
-                .filter((p) => !formik.values.company_id || p.company_id === Number(formik.values.company_id))
-                .map((p) => (
-                  <MenuItem key={p.id} value={p.id}>
-                    {p.name}
+            <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" }, gap: 2 }}>
+              <TextField
+                select
+                label="Type"
+                {...formik.getFieldProps("type")}
+                size="small"
+                fullWidth
+              >
+                <MenuItem value="debit">Debit (Spend)</MenuItem>
+                <MenuItem value="credit">Credit (Income)</MenuItem>
+              </TextField>
+              <TextField
+                label="Amount (₹)"
+                type="number"
+                {...formik.getFieldProps("amount")}
+                size="small"
+                fullWidth
+                error={formik.touched.amount && Boolean(formik.errors.amount)}
+                helperText={formik.touched.amount && formik.errors.amount}
+              />
+              <TextField
+                select
+                label="Category"
+                {...formik.getFieldProps("category")}
+                size="small"
+                fullWidth
+              >
+                {activeCategories.map((c) => (
+                  <MenuItem key={c} value={c}>
+                    {c}
                   </MenuItem>
                 ))}
-            </TextField>
-            <TextField
-              select
-              label="Bank Account (optional)"
-              {...formik.getFieldProps("bank_account_id")}
-              size="small"
-              fullWidth
-            >
-              <MenuItem value="">None</MenuItem>
-              {bankAccounts.map((a) => (
-                <MenuItem key={a.id} value={a.id}>
-                  {a.name} {a.account_number ? `•••• ${a.account_number.slice(-4)}` : ""}
-                </MenuItem>
-              ))}
-            </TextField>
+              </TextField>
+              <TextField
+                select
+                label="Bank Account (optional)"
+                {...formik.getFieldProps("bank_account_id")}
+                size="small"
+                fullWidth
+              >
+                <MenuItem value="">None</MenuItem>
+                {bankAccounts.map((a) => (
+                  <MenuItem key={a.id} value={a.id}>
+                    {a.name} {a.account_number ? `•••• ${a.account_number.slice(-4)}` : ""}
+                  </MenuItem>
+                ))}
+              </TextField>
+              <TextField
+                select
+                label="Company (optional)"
+                {...formik.getFieldProps("company_id")}
+                onChange={(e) => {
+                  formik.setFieldValue("company_id", e.target.value);
+                  formik.setFieldValue("project_id", "");
+                }}
+                size="small"
+                fullWidth
+              >
+                <MenuItem value="">None</MenuItem>
+                {companies.map((c) => (
+                  <MenuItem key={c.id} value={c.id}>
+                    {c.name}
+                  </MenuItem>
+                ))}
+              </TextField>
+              <TextField
+                select
+                label="Project (optional)"
+                {...formik.getFieldProps("project_id")}
+                size="small"
+                fullWidth
+                disabled={!formik.values.company_id}
+              >
+                <MenuItem value="">None</MenuItem>
+                {projects
+                  .filter((p) => !formik.values.company_id || p.company_id === Number(formik.values.company_id))
+                  .map((p) => (
+                    <MenuItem key={p.id} value={p.id}>
+                      {p.name}
+                    </MenuItem>
+                  ))}
+              </TextField>
+            </Box>
             <TextField
               label="Description"
               {...formik.getFieldProps("description")}
@@ -492,7 +502,7 @@ export default function Transactions() {
         <DialogActions sx={{ px: 3, pb: 2 }}>
           <Button onClick={handleFormClose}>Cancel</Button>
           <Button variant="contained" onClick={formik.handleSubmit} disabled={!formik.isValid}>
-            Add
+            {editing ? "Save changes" : "Add transaction"}
           </Button>
         </DialogActions>
       </Dialog>

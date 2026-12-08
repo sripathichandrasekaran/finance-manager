@@ -2,8 +2,6 @@ import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
-import Card from "@mui/material/Card";
-import CardContent from "@mui/material/CardContent";
 import Button from "@mui/material/Button";
 import Chip from "@mui/material/Chip";
 import Table from "@mui/material/Table";
@@ -37,6 +35,9 @@ import SearchIcon from "@mui/icons-material/Search";
 import EmptyState from "../components/EmptyState.jsx";
 import PageHeader from "../components/PageHeader.jsx";
 import StatCard from "../components/StatCard.jsx";
+import SectionCard from "../components/SectionCard.jsx";
+import DataCard from "../components/DataCard.jsx";
+import FilterBar from "../components/FilterBar.jsx";
 import {
   fetchOpportunities,
   fetchOpportunityStats,
@@ -275,7 +276,7 @@ export default function GigRadar() {
           <StatCard title="New" value={stats.new} currency={false} color="var(--fm-primary)" icon={<RadarIcon />} loading={loading} />
         </Grid>
         <Grid item xs={6} sm={3}>
-          <StatCard title="Applied / Replied" value={stats.applied + stats.replied} currency={false} color="var(--fm-warning, #f59e0b)" icon={<RadarIcon />} loading={loading} />
+          <StatCard title="Applied / Replied" value={stats.applied + stats.replied} currency={false} color="var(--fm-warning)" icon={<RadarIcon />} loading={loading} />
         </Grid>
         <Grid item xs={6} sm={3}>
           <StatCard title="Won" value={stats.won} currency={false} color="var(--fm-success)" icon={<EmojiEventsIcon />} loading={loading} />
@@ -286,226 +287,262 @@ export default function GigRadar() {
       </Grid>
 
       {/* Freelance pipeline — gig budgets in play while you chase them */}
-      <Card sx={{ mb: 2 }}>
-        <CardContent sx={{ p: 2, "&:last-child": { pb: 2 } }}>
-          <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 1.5 }}>
-            <Typography sx={{ fontWeight: 600, fontSize: 13 }}>Freelance pipeline</Typography>
-            <Typography sx={{ fontSize: 11, color: "var(--fm-text-secondary)" }}>
-              approx \u00b7 from gig budgets \u00b7 mixed currencies as-is
+      <SectionCard
+        title="Freelance pipeline"
+        action={
+          <Typography sx={{ fontSize: 11, color: "var(--fm-text-subtle)" }}>
+            approx · from gig budgets · mixed currencies as-is
+          </Typography>
+        }
+        sx={{ mb: 2 }}
+        contentSx={{ p: "18px 20px" }}
+      >
+        <Box
+          sx={{
+            display: "grid",
+            gridTemplateColumns: { xs: "1fr", sm: "repeat(3, 1fr)" },
+            gap: 1.5,
+          }}
+        >
+          <Box
+            sx={{
+              bgcolor: "var(--fm-black-02)",
+              border: "1px solid var(--fm-card-border)",
+              borderRadius: "var(--fm-radius-md)",
+              p: 1.75,
+            }}
+          >
+            <Typography className="fm-micro" sx={{ color: "var(--fm-text-soft)", mb: 0.75 }}>
+              Active — applied / replied
+            </Typography>
+            <Typography sx={{ fontWeight: 750, fontSize: 17, color: "var(--fm-warning)", letterSpacing: "-0.02em" }}>
+              {pipeline.active_count} gig{pipeline.active_count === 1 ? "" : "s"}
+            </Typography>
+            <Typography sx={{ fontSize: 12, color: "var(--fm-text-secondary)", mt: 0.25 }}>
+              {fmtDollar(pipeline.active_value_min)}
+              {pipeline.active_value_max > pipeline.active_value_min
+                ? ` – ${fmtDollar(pipeline.active_value_max)}`
+                : ""}{" "}
+              in play
             </Typography>
           </Box>
           <Box
             sx={{
-              display: "grid",
-              gridTemplateColumns: { xs: "1fr", sm: "repeat(3, 1fr)" },
-              gap: 1.5,
+              bgcolor: "var(--fm-black-02)",
+              border: "1px solid var(--fm-card-border)",
+              borderRadius: "var(--fm-radius-md)",
+              p: 1.75,
             }}
           >
-            <Box sx={{ bgcolor: "var(--fm-bg-soft)", borderRadius: 2, p: 1.5 }}>
-              <Typography sx={{ fontSize: 11, color: "var(--fm-text-secondary)", mb: 0.5 }}>
-                Active \u2014 applied / replied
-              </Typography>
-              <Typography sx={{ fontWeight: 700, fontSize: 16, color: "var(--fm-warning, #f59e0b)" }}>
-                {pipeline.active_count} gig{pipeline.active_count === 1 ? "" : "s"}
-              </Typography>
-              <Typography sx={{ fontSize: 12, color: "var(--fm-text-secondary)" }}>
-                {fmtDollar(pipeline.active_value_min)}
-                {pipeline.active_value_max > pipeline.active_value_min
-                  ? ` \u2013 ${fmtDollar(pipeline.active_value_max)}`
-                  : ""}{" "}
-                in play
-              </Typography>
-            </Box>
-            <Box sx={{ bgcolor: "var(--fm-bg-soft)", borderRadius: 2, p: 1.5 }}>
-              <Typography sx={{ fontSize: 11, color: "var(--fm-text-secondary)", mb: 0.5 }}>
-                Fresh \u2014 not yet applied
-              </Typography>
-              <Typography sx={{ fontWeight: 700, fontSize: 16, color: "var(--fm-primary)" }}>
-                {pipeline.new_count} gig{pipeline.new_count === 1 ? "" : "s"}
-              </Typography>
-              <Typography sx={{ fontSize: 12, color: "var(--fm-text-secondary)" }}>
-                {fmtDollar(pipeline.new_value)} up for grabs
-              </Typography>
-            </Box>
-            <Box sx={{ bgcolor: "var(--fm-bg-soft)", borderRadius: 2, p: 1.5 }}>
-              <Typography sx={{ fontSize: 11, color: "var(--fm-text-secondary)", mb: 0.5 }}>
-                Won
-              </Typography>
-              <Typography sx={{ fontWeight: 700, fontSize: 16, color: "var(--fm-success)" }}>
-                {pipeline.won_count} gig{pipeline.won_count === 1 ? "" : "s"}
-              </Typography>
-              <Typography sx={{ fontSize: 12, color: "var(--fm-text-secondary)" }}>
-                {fmtDollar(pipeline.won_value)} secured
-              </Typography>
-            </Box>
+            <Typography className="fm-micro" sx={{ color: "var(--fm-text-soft)", mb: 0.75 }}>
+              Fresh — not yet applied
+            </Typography>
+            <Typography sx={{ fontWeight: 750, fontSize: 17, color: "var(--fm-primary)", letterSpacing: "-0.02em" }}>
+              {pipeline.new_count} gig{pipeline.new_count === 1 ? "" : "s"}
+            </Typography>
+            <Typography sx={{ fontSize: 12, color: "var(--fm-text-secondary)", mt: 0.25 }}>
+              {fmtDollar(pipeline.new_value)} up for grabs
+            </Typography>
           </Box>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardContent sx={{ p: 2, "&:last-child": { pb: 2 } }}>
-          <Box sx={{ display: "flex", gap: 1.5, flexWrap: "wrap", mb: 2 }}>
-            <TextField
-              select
-              size="small"
-              label="Status"
-              value={status}
-              onChange={(e) => { setStatus(e.target.value); setPage(0); }}
-              sx={{ minWidth: 140 }}
-            >
-              <MenuItem value="all">All statuses</MenuItem>
-              <MenuItem value="new">New</MenuItem>
-              <MenuItem value="applied">Applied</MenuItem>
-              <MenuItem value="replied">Replied</MenuItem>
-              <MenuItem value="won">Won</MenuItem>
-              <MenuItem value="lost">Lost</MenuItem>
-              <MenuItem value="ignored">Ignored</MenuItem>
-            </TextField>
-            <TextField
-              select
-              size="small"
-              label="Min score"
-              value={minScore}
-              onChange={(e) => { setMinScore(e.target.value); setPage(0); }}
-              sx={{ minWidth: 130 }}
-            >
-              <MenuItem value="">Any score</MenuItem>
-              <MenuItem value="80">80+ (hot leads)</MenuItem>
-              <MenuItem value="60">60+</MenuItem>
-              <MenuItem value="45">45+</MenuItem>
-            </TextField>
-            <TextField
-              size="small"
-              placeholder="Search title\u2026"
-              value={query}
-              onChange={(e) => { setQuery(e.target.value); setPage(0); }}
-              InputProps={{
-                startAdornment: <SearchIcon fontSize="small" sx={{ mr: 0.5, color: "var(--fm-text-faint)" }} />,
-              }}
-              sx={{ minWidth: 220 }}
-            />
+          <Box
+            sx={{
+              bgcolor: "var(--fm-black-02)",
+              border: "1px solid var(--fm-card-border)",
+              borderRadius: "var(--fm-radius-md)",
+              p: 1.75,
+            }}
+          >
+            <Typography className="fm-micro" sx={{ color: "var(--fm-text-soft)", mb: 0.75 }}>
+              Won
+            </Typography>
+            <Typography sx={{ fontWeight: 750, fontSize: 17, color: "var(--fm-success)", letterSpacing: "-0.02em" }}>
+              {pipeline.won_count} gig{pipeline.won_count === 1 ? "" : "s"}
+            </Typography>
+            <Typography sx={{ fontSize: 12, color: "var(--fm-text-secondary)", mt: 0.25 }}>
+              {fmtDollar(pipeline.won_value)} secured
+            </Typography>
           </Box>
+        </Box>
+      </SectionCard>
 
-          <TableContainer>
-            <Table>
-              <TableHead>
+      <FilterBar
+        label="Filter"
+        onClear={
+          status !== "new" || minScore || query
+            ? () => {
+                setStatus("new");
+                setMinScore("");
+                setQuery("");
+                setPage(0);
+              }
+            : undefined
+        }
+        sx={{ mb: 2 }}
+      >
+        <TextField
+          select
+          size="small"
+          label="Status"
+          value={status}
+          onChange={(e) => { setStatus(e.target.value); setPage(0); }}
+          sx={{ minWidth: 140 }}
+        >
+          <MenuItem value="all">All statuses</MenuItem>
+          <MenuItem value="new">New</MenuItem>
+          <MenuItem value="applied">Applied</MenuItem>
+          <MenuItem value="replied">Replied</MenuItem>
+          <MenuItem value="won">Won</MenuItem>
+          <MenuItem value="lost">Lost</MenuItem>
+          <MenuItem value="ignored">Ignored</MenuItem>
+        </TextField>
+        <TextField
+          select
+          size="small"
+          label="Min score"
+          value={minScore}
+          onChange={(e) => { setMinScore(e.target.value); setPage(0); }}
+          sx={{ minWidth: 130 }}
+        >
+          <MenuItem value="">Any score</MenuItem>
+          <MenuItem value="80">80+ (hot leads)</MenuItem>
+          <MenuItem value="60">60+</MenuItem>
+          <MenuItem value="45">45+</MenuItem>
+        </TextField>
+        <TextField
+          size="small"
+          placeholder="Search title…"
+          value={query}
+          onChange={(e) => { setQuery(e.target.value); setPage(0); }}
+          InputProps={{
+            startAdornment: <SearchIcon fontSize="small" sx={{ mr: 0.5, color: "var(--fm-text-faint)" }} />,
+          }}
+          sx={{ minWidth: 220, flex: { xs: "1 1 100%", sm: "0 1 auto" } }}
+        />
+      </FilterBar>
+
+      <DataCard
+        title="Opportunities"
+        subtitle={total ? `${total} result${total === 1 ? "" : "s"}` : undefined}
+      >
+        <TableContainer>
+          <Table>
+            <TableHead>
+              <TableRow>
+                <TableCell>Opportunity</TableCell>
+                <TableCell sx={{ display: { xs: "none", lg: "table-cell" } }}>Source</TableCell>
+                <TableCell>Score</TableCell>
+                <TableCell sx={{ display: { xs: "none", lg: "table-cell" } }}>Budget</TableCell>
+                <TableCell sx={{ display: { xs: "none", xl: "table-cell" } }}>Posted</TableCell>
+                <TableCell>Status</TableCell>
+                <TableCell align="right">Actions</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {visibleRows.length === 0 ? (
                 <TableRow>
-                  <TableCell>Opportunity</TableCell>
-                  <TableCell>Source</TableCell>
-                  <TableCell>Score</TableCell>
-                  <TableCell>Budget</TableCell>
-                  <TableCell>Posted</TableCell>
-                  <TableCell>Status</TableCell>
-                  <TableCell align="right">Actions</TableCell>
+                  <TableCell colSpan={7}>
+                    <EmptyState
+                      icon={<RadarIcon />}
+                      title={loading ? "Scanning sources…" : "No opportunities here"}
+                      subtitle={
+                        loading
+                          ? "Finding freelance gigs that match your profile…"
+                          : "Hit “Scan sources” to pull fresh gigs from Reddit (r/forhire, r/slavelance), Freelancer.com, Truelancer, Remotive, RemoteOK and WeWorkRemotely."
+                      }
+                    />
+                  </TableCell>
                 </TableRow>
-              </TableHead>
-              <TableBody>
-                {visibleRows.length === 0 ? (
-                  <TableRow>
-                    <TableCell colSpan={7}>
-                      <EmptyState
-                        icon={<RadarIcon />}
-                        title={loading ? "Scanning sources\u2026" : "No opportunities here"}
-                        subtitle={
-                          loading
-                            ? "Finding freelance gigs that match your profile\u2026"
-                            : "Hit \u201cScan sources\u201d to pull fresh gigs from Reddit (r/forhire, r/slavelance), Freelancer.com, Truelancer, Remotive, RemoteOK and WeWorkRemotely."
-                        }
-                      />
+              ) : (
+                visibleRows.map((o) => (
+                  <TableRow key={o.id} hover sx={{ cursor: "pointer" }} onClick={() => openDetail(o)}>
+                    <TableCell sx={{ maxWidth: { xs: 220, md: 250, xl: 360 } }}>
+                      <Box sx={{ display: "flex", alignItems: "center", gap: 0.75 }}>
+                        <Typography
+                          sx={{
+                            fontWeight: o.status === "new" ? 750 : 500,
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                            whiteSpace: "nowrap",
+                            fontSize: "13px",
+                          }}
+                        >
+                          {o.title}
+                        </Typography>
+                        {o.url && (
+                          <a href={o.url} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>
+                            <OpenInNewIcon sx={{ fontSize: 14, color: "var(--fm-text-faint)", verticalAlign: "middle" }} />
+                          </a>
+                        )}
+                      </Box>
+                      {o.skills && (
+                        <Typography sx={{ fontSize: 11, color: "var(--fm-text-secondary)", mt: 0.25 }}>
+                          {o.skills}
+                        </Typography>
+                      )}
+                    </TableCell>
+                    <TableCell sx={{ display: { xs: "none", lg: "table-cell" } }}>
+                      <Chip size="small" variant="outlined" label={o.source_label || o.source} />
+                    </TableCell>
+                    <TableCell>
+                      <Chip size="small" color={scoreColor(o.score)} label={o.score} />
+                    </TableCell>
+                    <TableCell sx={{ display: { xs: "none", lg: "table-cell" }, fontSize: 12, whiteSpace: "nowrap", color: "var(--fm-text-secondary)" }}>{budgetLabel(o)}</TableCell>
+                    <TableCell sx={{ display: { xs: "none", xl: "table-cell" }, fontSize: 12, whiteSpace: "nowrap", color: "var(--fm-text-secondary)" }}>{timeAgo(o.posted_at)}</TableCell>
+                    <TableCell onClick={(e) => e.stopPropagation()}>
+                      <TextField
+                        select
+                        size="small"
+                        value={o.status}
+                        onChange={(e) => setOppStatus(o, e.target.value)}
+                        sx={{ minWidth: 100 }}
+                      >
+                        {Object.entries(STATUS_LABELS).map(([k, v]) => (
+                          <MenuItem key={k} value={k}>{v}</MenuItem>
+                        ))}
+                      </TextField>
+                    </TableCell>
+                    <TableCell align="right" sx={{ whiteSpace: "nowrap" }} onClick={(e) => e.stopPropagation()}>
+                      <Tooltip title="Generate AI proposal">
+                        <IconButton size="small" onClick={() => rowDraft(o)}>
+                          <AutoAwesomeIcon fontSize="small" />
+                        </IconButton>
+                      </Tooltip>
+                      <Tooltip title="Mark as won">
+                        <IconButton size="small" color="success" onClick={() => openWon(o)}>
+                          <EmojiEventsIcon fontSize="small" />
+                        </IconButton>
+                      </Tooltip>
+                      <Tooltip title="Delete">
+                        <IconButton size="small" color="error" onClick={() => remove(o)}>
+                          <DeleteOutlineIcon fontSize="small" />
+                        </IconButton>
+                      </Tooltip>
                     </TableCell>
                   </TableRow>
-                ) : (
-                  visibleRows.map((o) => (
-                    <TableRow key={o.id} hover sx={{ cursor: "pointer" }} onClick={() => openDetail(o)}>
-                      <TableCell sx={{ maxWidth: 460 }}>
-                        <Box sx={{ display: "flex", alignItems: "center", gap: 0.75 }}>
-                          <Typography
-                            sx={{
-                              fontWeight: o.status === "new" ? 700 : 500,
-                              overflow: "hidden",
-                              textOverflow: "ellipsis",
-                              whiteSpace: "nowrap",
-                              fontSize: "13px",
-                            }}
-                          >
-                            {o.title}
-                          </Typography>
-                          {o.url && (
-                            <a href={o.url} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>
-                              <OpenInNewIcon sx={{ fontSize: 14, color: "var(--fm-text-faint)", verticalAlign: "middle" }} />
-                            </a>
-                          )}
-                        </Box>
-                        {o.skills && (
-                          <Typography sx={{ fontSize: 11, color: "var(--fm-text-secondary)", mt: 0.25 }}>
-                            {o.skills}
-                          </Typography>
-                        )}
-                      </TableCell>
-                      <TableCell>
-                        <Chip size="small" variant="outlined" label={o.source_label || o.source} />
-                      </TableCell>
-                      <TableCell>
-                        <Chip size="small" color={scoreColor(o.score)} label={o.score} />
-                      </TableCell>
-                      <TableCell sx={{ fontSize: 12, whiteSpace: "nowrap" }}>{budgetLabel(o)}</TableCell>
-                      <TableCell sx={{ fontSize: 12, whiteSpace: "nowrap" }}>{timeAgo(o.posted_at)}</TableCell>
-                      <TableCell onClick={(e) => e.stopPropagation()}>
-                        <TextField
-                          select
-                          size="small"
-                          value={o.status}
-                          onChange={(e) => setOppStatus(o, e.target.value)}
-                          sx={{ minWidth: 110, "& .MuiInputBase-input": { py: 0.75, fontSize: 12 } }}
-                        >
-                          {Object.entries(STATUS_LABELS).map(([k, v]) => (
-                            <MenuItem key={k} value={k}>{v}</MenuItem>
-                          ))}
-                        </TextField>
-                      </TableCell>
-                      <TableCell align="right" onClick={(e) => e.stopPropagation()}>
-                        <Tooltip title="Generate AI proposal">
-                          <IconButton size="small" onClick={() => rowDraft(o)}>
-                            <AutoAwesomeIcon fontSize="small" />
-                          </IconButton>
-                        </Tooltip>
-                        <Tooltip title="Mark as won">
-                          <IconButton size="small" color="success" onClick={() => openWon(o)}>
-                            <EmojiEventsIcon fontSize="small" />
-                          </IconButton>
-                        </Tooltip>
-                        <Tooltip title="Delete">
-                          <IconButton size="small" color="error" onClick={() => remove(o)}>
-                            <DeleteOutlineIcon fontSize="small" />
-                          </IconButton>
-                        </Tooltip>
-                      </TableCell>
-                    </TableRow>
-                  ))
-                )}
-              </TableBody>
-            </Table>
-          </TableContainer>
+                ))
+              )}
+            </TableBody>
+          </Table>
+        </TableContainer>
 
-          <Box sx={{ display: "flex", alignItems: "center", justifyContent: "flex-end", mt: 1, gap: 2 }}>
-            <Typography sx={{ fontSize: 12, color: "var(--fm-text-secondary)" }}>
-              {total} result{total === 1 ? "" : "s"}
-            </Typography>
-            <Box sx={{ display: "flex", gap: 1, alignItems: "center" }}>
-              <Button size="small" disabled={page === 0} onClick={() => setPage((p) => p - 1)}>
-                Prev
-              </Button>
-              <Typography sx={{ fontSize: 12, color: "var(--fm-text-secondary)" }}>Page {page + 1}</Typography>
-              <Button size="small" disabled={(page + 1) * rowsPerPage >= total} onClick={() => setPage((p) => p + 1)}>
-                Next
-              </Button>
-            </Box>
+        <Box sx={{ display: "flex", alignItems: "center", justifyContent: "flex-end", px: 2.5, py: 1.5, gap: 2 }}>
+          <Typography className="fm-micro" sx={{ color: "var(--fm-text-soft)" }}>
+            {total} result{total === 1 ? "" : "s"}
+          </Typography>
+          <Box sx={{ display: "flex", gap: 1, alignItems: "center" }}>
+            <Button size="small" disabled={page === 0} onClick={() => setPage((p) => p - 1)}>
+              Prev
+            </Button>
+            <Typography sx={{ fontSize: 12, color: "var(--fm-text-secondary)" }}>Page {page + 1}</Typography>
+            <Button size="small" disabled={(page + 1) * rowsPerPage >= total} onClick={() => setPage((p) => p + 1)}>
+              Next
+            </Button>
           </Box>
-        </CardContent>
-      </Card>
+        </Box>
+      </DataCard>
 
       {/* Detail dialog */}
-      <Dialog open={Boolean(detail)} onClose={() => setDetail(null)} maxWidth="md" fullWidth>
+      <Dialog open={Boolean(detail)} onClose={() => setDetail(null)} maxWidth="md" fullWidth PaperProps={{ sx: { maxHeight: "90vh" } }}>
         <DialogTitle sx={{ pr: 7 }}>
           <Box sx={{ display: "flex", alignItems: "flex-start", gap: 1 }}>
             <Box>
@@ -544,8 +581,8 @@ export default function GigRadar() {
                 maxHeight: 240,
                 overflowY: "auto",
                 bgcolor: "var(--fm-bg-soft)",
-                borderRadius: 2,
-                p: 1.5,
+                borderRadius: "var(--fm-radius-md)",
+                p: 1.75,
               }}
             >
               {detail?.description || "No description available."}
@@ -641,38 +678,36 @@ export default function GigRadar() {
       </Dialog>
 
       {/* Mark as won dialog */}
-      <Dialog open={Boolean(wonTarget)} onClose={() => setWonTarget(null)} maxWidth="xs" fullWidth>
+      <Dialog open={Boolean(wonTarget)} onClose={() => setWonTarget(null)} maxWidth="sm" fullWidth>
         <DialogTitle>Mark as won</DialogTitle>
         <DialogContent>
-          <Box sx={{ display: "flex", flexDirection: "column", gap: 2, pt: 1 }}>
-            <Typography sx={{ fontSize: 13, color: "var(--fm-text-secondary)" }}>
+          <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" }, gap: 2, pt: 0.5 }}>
+            <Typography sx={{ gridColumn: "1 / -1", fontSize: 13, color: "var(--fm-text-secondary)" }}>
               Creates a Company and an active Project so you can invoice and track it.
             </Typography>
             <TextField
-              size="small"
               fullWidth
               label="Company name"
               value={wonForm.company_name}
               onChange={(e) => setWonForm({ ...wonForm, company_name: e.target.value })}
             />
             <TextField
-              size="small"
               fullWidth
               label="Project name"
               value={wonForm.project_name}
               onChange={(e) => setWonForm({ ...wonForm, project_name: e.target.value })}
             />
             <TextField
-              size="small"
               fullWidth
               type="number"
-              label="Project value (\u20b9) \u2014 optional"
+              label="Project value (₹) — optional"
               value={wonForm.amount}
               onChange={(e) => setWonForm({ ...wonForm, amount: e.target.value })}
+              sx={{ gridColumn: { sm: "1 / -1" } }}
             />
           </Box>
         </DialogContent>
-        <DialogActions sx={{ px: 3, pb: 2 }}>
+        <DialogActions>
           <Button onClick={() => setWonTarget(null)}>Cancel</Button>
           <Button variant="contained" color="success" onClick={confirmWon}>
             Convert to project

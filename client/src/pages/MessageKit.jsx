@@ -152,7 +152,7 @@ export default function MessageKit() {
             sx={{
               cursor: "pointer",
               ...(c === category
-                ? { bgcolor: "rgba(196,190,247,0.16)", color: "#FFFFFF" }
+                ? { bgcolor: "var(--fm-black-06)", color: "var(--fm-text-primary)" }
                 : { color: "var(--fm-text-secondary)" }),
             }}
           />
@@ -161,29 +161,29 @@ export default function MessageKit() {
 
       <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" }, gap: 2 }}>
         {scenarios.map((s) => (
-          <Card key={s.id} sx={{ border: "1px solid var(--fm-border)", borderRadius: "var(--fm-radius-md)", display: "flex", flexDirection: "column" }}>
-            <CardContent sx={{ p: 2, pb: 1.5, flex: 1, display: "flex", flexDirection: "column", minWidth: 0 }}>
-              <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1 }}>
-                <Typography sx={{ fontWeight: 600, fontSize: 15 }}>{s.title}</Typography>
-                <Chip size="small" label={s.category} sx={{ height: 18, "& .MuiChip-label": { fontSize: 11, px: 1 } }} color="info" variant="outlined" />
+          <Card key={s.id} sx={{ display: "flex", flexDirection: "column" }}>
+            <CardContent sx={{ p: 2.25, flex: 1, display: "flex", flexDirection: "column", minWidth: 0 }}>
+              <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1.25, flexWrap: "wrap" }}>
+                <Typography sx={{ fontWeight: 700, fontSize: 15, letterSpacing: "-0.015em" }}>{s.title}</Typography>
+                <Chip size="small" label={s.category} color="info" variant="outlined" />
               </Box>
-              <Box sx={{ mb: 1 }}>
-                <Typography variant="caption" sx={{ color: "var(--fm-text-secondary)" }}>
-                  <b>When:</b> {s.when}
+              <Box sx={{ display: "flex", flexDirection: "column", gap: 0.5, mb: 1.5 }}>
+                <Typography sx={{ fontSize: 12.5, color: "var(--fm-text-secondary)" }}>
+                  <Box component="span" className="fm-micro" sx={{ color: "var(--fm-text-soft)", mr: 0.75 }}>When</Box>
+                  {s.when}
                 </Typography>
-              </Box>
-              <Box sx={{ mb: 1 }}>
-                <Typography variant="caption" sx={{ color: "var(--fm-text-secondary)" }}>
-                  <b>Tone:</b> {s.tone}
+                <Typography sx={{ fontSize: 12.5, color: "var(--fm-text-secondary)" }}>
+                  <Box component="span" className="fm-micro" sx={{ color: "var(--fm-text-soft)", mr: 0.75 }}>Tone</Box>
+                  {s.tone}
                 </Typography>
               </Box>
               <Box
                 sx={{
-                  border: "1px solid var(--fm-border)",
-                  borderRadius: "var(--fm-radius-sm)",
-                  p: 1.5,
-                  mb: 1.5,
-                  bgcolor: "rgba(255,255,255,0.02)",
+                  border: "1px solid var(--fm-card-border)",
+                  borderRadius: "var(--fm-radius-md)",
+                  p: 1.75,
+                  mb: 1.75,
+                  bgcolor: "var(--fm-black-02)",
                   flex: 1,
                   minWidth: 0,
                 }}
@@ -200,7 +200,7 @@ export default function MessageKit() {
                   variant="contained"
                   startIcon={<ContentCopyIcon />}
                   onClick={() => copyMessage(s)}
-                  sx={{ alignSelf: "flex-start", textTransform: "none" }}
+                  sx={{ alignSelf: "flex-start" }}
                 >
                   Copy &amp; send
                 </Button>
@@ -209,7 +209,7 @@ export default function MessageKit() {
                   variant="outlined"
                   startIcon={<ChatIcon />}
                   onClick={() => sendWhatsApp(s)}
-                  sx={{ alignSelf: "flex-start", textTransform: "none" }}
+                  sx={{ alignSelf: "flex-start" }}
                 >
                   Send on WhatsApp
                 </Button>

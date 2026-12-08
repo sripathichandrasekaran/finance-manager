@@ -4,8 +4,6 @@ import { useFormik } from "formik";
 import * as Yup from "yup";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
-import Card from "@mui/material/Card";
-import CardContent from "@mui/material/CardContent";
 import Button from "@mui/material/Button";
 import Chip from "@mui/material/Chip";
 import Table from "@mui/material/Table";
@@ -28,7 +26,11 @@ import DoneIcon from "@mui/icons-material/Done";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import NotificationsNoneIcon from "@mui/icons-material/NotificationsNone";
+import RefreshIcon from "@mui/icons-material/Refresh";
 import EmptyState from "../components/EmptyState.jsx";
+import DateField from "../components/DateField.jsx";
+import DataCard from "../components/DataCard.jsx";
+import TableSkeleton from "../components/TableSkeleton.jsx";
 
 import { fetchReminders, dismissReminder, deleteReminder, createReminder, updateReminder } from "../store/slices/remindersSlice.js";
 import PageHeader from "../components/PageHeader.jsx";
@@ -46,7 +48,7 @@ function formatTime(t) {
 
 export default function Reminders() {
   const dispatch = useDispatch();
-  const { items, total, error } = useSelector((s) => s.reminders);
+  const { items, total, loading, error } = useSelector((s) => s.reminders);
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -131,6 +133,7 @@ export default function Reminders() {
               size="small"
               label={`${totalPending} pending`}
               color={totalPending ? "warning" : "success"}
+              sx={{ alignSelf: "center" }}
             />
             <Button variant="contained" startIcon={<AddIcon />} onClick={() => setDialogOpen(true)}>
               Create Reminder
@@ -139,65 +142,94 @@ export default function Reminders() {
         }
       />
 
-      {items.length === 0 ? (
-        <Card>
-          <CardContent>
-            <EmptyState icon={<NotificationsNoneIcon />} title="No reminders yet" subtitle="The scheduler checks every 15 minutes and generates reminders for upcoming subscriptions and a daily summary." />
-          </CardContent>
-        </Card>
-      ) : (
-        <Card>
-          <CardContent sx={{ p: 0, "&:last-child": { pb: 0 } }}>
-            <TableContainer>
-              <Table>
-                <TableHead>
-                  <TableRow>
-                    <TableCell>Type</TableCell>
-                    <TableCell>Title</TableCell>
-                    <TableCell>Message</TableCell>
-                    <TableCell>Trigger</TableCell>
-                    <TableCell>Status</TableCell>
-                    <TableCell align="right">Actions</TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {items
-                    .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
-                    .map((r) => (
+      <DataCard
+        title="Reminder queue"
+        subtitle={total ? `${total} ${total === 1 ? "reminder" : "reminders"}` : undefined}
+        action={
+          <Tooltip title="Refresh">
+            <IconButton size="small" onClick={() => dispatch(fetchReminders({ page_size: 300 }))}>
+              <RefreshIcon fontSize="small" />
+            </IconButton>
+          </Tooltip>
+        }
+      >
+        <TableContainer>
+          <Table>
+            <TableHead>
+              <TableRow>
+                <TableCell sx={{ display: { xs: "none", sm: "table-cell" } }}>Type</TableCell>
+                <TableCell>Title</TableCell>
+                <TableCell sx={{ display: { xs: "none", lg: "table-cell" } }}>Message</TableCell>
+                <TableCell>Trigger</TableCell>
+                <TableCell sx={{ display: { xs: "none", sm: "table-cell" } }}>Status</TableCell>
+                <TableCell align="right">Actions</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {loading && items.length === 0 ? (
+                <TableSkeleton columns={6} rows={4} />
+              ) : items.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={6}>
+                    <EmptyState
+                      icon={<NotificationsNoneIcon />}
+                      title="No reminders yet"
+                      subtitle="The scheduler checks every 15 minutes and generates reminders for upcoming subscriptions and a daily summary."
+                    />
+                  </TableCell>
+                </TableRow>
+              ) : (
+                items
+                  .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
+                  .map((r) => (
                     <TableRow key={r.id} hover>
-                      <TableCell>
+                      <TableCell sx={{ display: { xs: "none", sm: "table-cell" } }}>
                         <Chip label={r.type} size="small" variant="outlined" />
                       </TableCell>
-                      <TableCell sx={{ fontWeight: 600 }}>{r.title}</TableCell>
-                      <TableCell>{r.message}</TableCell>
-                      <TableCell sx={{ whiteSpace: "nowrap" }}>{r.trigger_date}{r.trigger_time ? ` at ${formatTime(r.trigger_time)}` : ""}</TableCell>
-                      <TableCell>
+                      <TableCell sx={{ fontWeight: 650, maxWidth: { xs: 150, sm: 220 } }}>
+                        <Typography sx={{ fontWeight: 650, fontSize: 13.5 }} noWrap>
+                          {r.title}
+                        </Typography>
+                      </TableCell>
+                      <TableCell sx={{ display: { xs: "none", lg: "table-cell" }, maxWidth: 320 }}>
+                        <Box
+                          sx={{
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                            whiteSpace: "nowrap",
+                            color: "var(--fm-text-secondary)",
+                          }}
+                        >
+                          {r.message || "\u2014"}
+                        </Box>
+                      </TableCell>
+                      <TableCell sx={{ whiteSpace: "nowrap", color: "var(--fm-text-secondary)" }}>
+                        {r.trigger_date}
+                        {r.trigger_time ? ` at ${formatTime(r.trigger_time)}` : ""}
+                      </TableCell>
+                      <TableCell sx={{ display: { xs: "none", sm: "table-cell" } }}>
                         <Chip
-                          label={r.status}
+                          label={r.status.replace("_", " ")}
                           size="small"
                           color={STATUS_COLORS[r.status] || "default"}
                         />
                       </TableCell>
-                      <TableCell align="right">
+                      <TableCell align="right" sx={{ whiteSpace: "nowrap" }}>
                         {r.status === "pending" && (
                           <Tooltip title="Dismiss">
                             <IconButton
                               size="small"
                               color="success"
                               onClick={() =>
-                              dispatch(dismissReminder(r.id)).then(() => dispatch(fetchReminders({ page_size: 300 })))
-                            }
+                                dispatch(dismissReminder(r.id)).then(() => dispatch(fetchReminders({ page_size: 300 })))
+                              }
                             >
                               <DoneIcon fontSize="small" />
                             </IconButton>
                           </Tooltip>
                         )}
                         <Tooltip title="Edit">
-                          <IconButton
-                            size="small"
-                            color="primary"
-                            onClick={() => openEdit(r)}
-                          >
+                          <IconButton size="small" onClick={() => openEdit(r)}>
                             <EditOutlinedIcon fontSize="small" />
                           </IconButton>
                         </Tooltip>
@@ -206,67 +238,64 @@ export default function Reminders() {
                             size="small"
                             color="error"
                             onClick={() =>
-                            dispatch(deleteReminder(r.id)).then(() => dispatch(fetchReminders({ page_size: 300 })))
-                          }
+                              dispatch(deleteReminder(r.id)).then(() => dispatch(fetchReminders({ page_size: 300 })))
+                            }
                           >
                             <DeleteOutlineIcon fontSize="small" />
                           </IconButton>
                         </Tooltip>
                       </TableCell>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </TableContainer>
-            <TablePagination
-              component="div"
-              count={total}
-              page={page}
-              onPageChange={(e, p) => setPage(p)}
-              rowsPerPage={rowsPerPage}
-              onRowsPerPageChange={(e) => {
-                setRowsPerPage(parseInt(e.target.value, 10));
-                setPage(0);
-              }}
-            />
-          </CardContent>
-        </Card>
-      )}
+                  ))
+              )}
+            </TableBody>
+          </Table>
+        </TableContainer>
+        {items.length > 0 && (
+          <TablePagination
+            component="div"
+            count={total}
+            page={page}
+            onPageChange={(e, p) => setPage(p)}
+            rowsPerPage={rowsPerPage}
+            onRowsPerPageChange={(e) => {
+              setRowsPerPage(parseInt(e.target.value, 10));
+              setPage(0);
+            }}
+          />
+        )}
+      </DataCard>
 
-      <Box sx={{ mt: 2 }}>
-        <Button size="small" onClick={() => dispatch(fetchReminders({ page_size: 300 }))}>
-          Refresh
-        </Button>
-      </Box>
-
-      <Dialog open={dialogOpen} onClose={handleDialogClose} maxWidth="xs" fullWidth>
+      <Dialog open={dialogOpen} onClose={handleDialogClose} maxWidth="sm" fullWidth>
         <DialogTitle>{editing ? "Edit Reminder" : "Create Reminder"}</DialogTitle>
         <DialogContent>
-          <Box sx={{ display: "flex", flexDirection: "column", gap: 2, pt: 1 }}>
-            {error && <Alert severity="error">{typeof error === 'string' ? error : 'An error occurred'}</Alert>}
+          <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" }, gap: 2, pt: 0.5 }}>
+            {error && (
+              <Box sx={{ gridColumn: "1 / -1" }}>
+                <Alert severity="error">{typeof error === "string" ? error : "An error occurred"}</Alert>
+              </Box>
+            )}
             <TextField
               label="Title"
               {...formik.getFieldProps("title")}
-              size="small"
               fullWidth
               error={formik.touched.title && Boolean(formik.errors.title)}
               helperText={formik.touched.title && formik.errors.title}
+              sx={{ gridColumn: { sm: "1 / -1" } }}
             />
             <TextField
               label="Message (optional)"
               {...formik.getFieldProps("message")}
-              size="small"
               fullWidth
               multiline
               minRows={2}
+              sx={{ gridColumn: { sm: "1 / -1" } }}
             />
-            <TextField
+            <DateField
               label="Date"
-              type="date"
-              {...formik.getFieldProps("trigger_date")}
-              size="small"
+              value={formik.values.trigger_date}
+              onChange={(val) => formik.setFieldValue("trigger_date", val)}
               fullWidth
-              InputLabelProps={{ shrink: true }}
               error={formik.touched.trigger_date && Boolean(formik.errors.trigger_date)}
               helperText={formik.touched.trigger_date && formik.errors.trigger_date}
             />
@@ -274,16 +303,15 @@ export default function Reminders() {
               label="Time (optional)"
               type="time"
               {...formik.getFieldProps("trigger_time")}
-              size="small"
               fullWidth
               InputLabelProps={{ shrink: true }}
             />
           </Box>
         </DialogContent>
-        <DialogActions sx={{ px: 3, pb: 2 }}>
+        <DialogActions>
           <Button onClick={handleDialogClose}>Cancel</Button>
           <Button variant="contained" onClick={formik.handleSubmit} disabled={!formik.isValid || formik.isSubmitting}>
-            {editing ? "Save" : "Create"}
+            {editing ? "Save changes" : "Create reminder"}
           </Button>
         </DialogActions>
       </Dialog>

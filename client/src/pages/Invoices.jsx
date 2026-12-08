@@ -4,8 +4,6 @@ import { useFormik } from "formik";
 import * as Yup from "yup";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
-import Card from "@mui/material/Card";
-import CardContent from "@mui/material/CardContent";
 import Button from "@mui/material/Button";
 import Chip from "@mui/material/Chip";
 import Table from "@mui/material/Table";
@@ -48,12 +46,15 @@ import IosShareIcon from "@mui/icons-material/IosShare";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 import ChatIcon from "@mui/icons-material/Chat";
 import PowerSettingsNewIcon from "@mui/icons-material/PowerSettingsNew";
+import MoreVertIcon from "@mui/icons-material/MoreVert";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import Switch from "@mui/material/Switch";
 import Snackbar from "@mui/material/Snackbar";
 import Alert from "@mui/material/Alert";
 import EmptyState from "../components/EmptyState.jsx";
 import DateField from "../components/DateField.jsx";
+import DataCard from "../components/DataCard.jsx";
+import TableSkeleton from "../components/TableSkeleton.jsx";
 import api from "../services/api.js";
 
 import PageHeader from "../components/PageHeader.jsx";
@@ -121,6 +122,7 @@ export default function Invoices() {
   const [shareDlg, setShareDlg] = useState(null); // { url, invoice_number, company_name, company_phone }
   const [shareToast, setShareToast] = useState({ open: false, msg: "" });
   const [preview, setPreview] = useState(null); // invoice to preview
+  const [rowMenu, setRowMenu] = useState(null); // { anchorEl, invoice }
   const [seller, setSeller] = useState(null); // business-profile for the From block
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(10);
@@ -469,74 +471,85 @@ export default function Invoices() {
         }
       />
 
-      <Tabs value={tab} onChange={(e, v) => setTab(v)} sx={{ mb: 2, minHeight: 40 }}>
-        <Tab value="regular" label="Invoices" icon={<TableChartIcon />} iconPosition="start" sx={{ minHeight: 40 }} />
-        <Tab value="recurring" label="Recurring" icon={<AutorenewIcon />} iconPosition="start" sx={{ minHeight: 40 }} />
+      <Tabs value={tab} onChange={(e, v) => setTab(v)} sx={{ mb: 2 }}>
+        <Tab value="regular" label="Invoices" icon={<TableChartIcon />} iconPosition="start" />
+        <Tab value="recurring" label="Recurring" icon={<AutorenewIcon />} iconPosition="start" />
       </Tabs>
 
       {tab === "regular" && (
-      <>
-      <Grid container spacing={1.5} sx={{ mb: 2 }}>
-        <Grid item xs={6} sm={3}>
-          <StatCard title="Total Billed" value={totalBilled} color="var(--fm-primary)" icon={<ReceiptLongIcon />} loading={loading} />
+        <Grid container spacing={1.5} sx={{ mb: 2 }}>
+          <Grid item xs={6} sm={3}>
+            <StatCard title="Total Billed" value={totalBilled} color="var(--fm-primary)" icon={<ReceiptLongIcon />} loading={loading} />
+          </Grid>
+          <Grid item xs={6} sm={3}>
+            <StatCard title="Outstanding" value={totalOutstanding} color={totalOutstanding > 0 ? "var(--fm-warning)" : "var(--fm-success)"} icon={<AccountBalanceWalletIcon />} loading={loading} />
+          </Grid>
+          <Grid item xs={6} sm={3}>
+            <StatCard title="Received" value={totalPaid} color="var(--fm-success)" icon={<PaidOutlinedIcon />} loading={loading} />
+          </Grid>
+          <Grid item xs={6} sm={3}>
+            <StatCard title="Overdue" value={overdueCount} currency={false} color={overdueCount > 0 ? "var(--fm-danger)" : "var(--fm-success)"} icon={<SendOutlinedIcon />} loading={loading} />
+          </Grid>
         </Grid>
-        <Grid item xs={6} sm={3}>
-          <StatCard title="Outstanding" value={totalOutstanding} color="var(--fm-warning)" icon={<AccountBalanceWalletIcon />} loading={loading} />
-        </Grid>
-        <Grid item xs={6} sm={3}>
-          <StatCard title="Received" value={totalPaid} color="var(--fm-success)" icon={<PaidOutlinedIcon />} loading={loading} />
-        </Grid>
-        <Grid item xs={6} sm={3}>
-          <StatCard title="Overdue" value={overdueCount} currency={false} color={overdueCount > 0 ? "var(--fm-danger)" : "var(--fm-success)"} icon={<SendOutlinedIcon />} loading={loading} />
-        </Grid>
-      </Grid>
-
-      <Box sx={{ display: "flex", justifyContent: "flex-end", mb: 1.5 }}>
-        <TextField
-          select
-          size="small"
-          label="Status"
-          value={statusFilter}
-          onChange={(e) => {
-            setStatusFilter(e.target.value);
-            setPage(0);
-          }}
-          sx={{ minWidth: 160 }}
-        >
-          <MenuItem value="all">All</MenuItem>
-          {STATUS_OPTIONS.map((o) => (
-            <MenuItem key={o.value} value={o.value}>{o.label}</MenuItem>
-          ))}
-        </TextField>
-      </Box>
-      </>
       )}
 
-      <Card>
-        <CardContent sx={{ p: 0, "&:last-child": { pb: 0 } }}>
-          {tab === "regular" ? (
+      <DataCard
+        title={tab === "regular" ? "Invoice register" : "Recurring templates"}
+        subtitle={
+          tab === "regular"
+            ? `${filtered.length} ${filtered.length === 1 ? "invoice" : "invoices"}`
+            : `${recurringItems.length} ${recurringItems.length === 1 ? "template" : "templates"}`
+        }
+        action={
+          tab === "regular" ? (
+            <TextField
+              select
+              size="small"
+              label="Status"
+              value={statusFilter}
+              onChange={(e) => {
+                setStatusFilter(e.target.value);
+                setPage(0);
+              }}
+              sx={{ minWidth: 150 }}
+            >
+              <MenuItem value="all">All</MenuItem>
+              {STATUS_OPTIONS.map((o) => (
+                <MenuItem key={o.value} value={o.value}>{o.label}</MenuItem>
+              ))}
+            </TextField>
+          ) : undefined
+        }
+      >
+        {tab === "regular" ? (
           <>
           <TableContainer>
             <Table>
               <TableHead>
                 <TableRow>
                   <TableCell>Invoice</TableCell>
-                  <TableCell>Company</TableCell>
-                  <TableCell>Due</TableCell>
+                  <TableCell sx={{ display: { xs: "none", lg: "table-cell" } }}>Company</TableCell>
+                  <TableCell sx={{ display: { xs: "none", md: "table-cell" } }}>Due</TableCell>
                   <TableCell>Status</TableCell>
                   <TableCell align="right">Total</TableCell>
-                  <TableCell align="right">Paid</TableCell>
+                  <TableCell align="right" sx={{ display: { xs: "none", lg: "table-cell" } }}>Paid</TableCell>
                   <TableCell align="right">Balance</TableCell>
                   <TableCell align="right">Actions</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
-                {filtered.length === 0 ? (
+                {loading && filtered.length === 0 ? (
+                  <TableSkeleton columns={8} rows={5} />
+                ) : filtered.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={8}>
                       <EmptyState
                         icon={<ReceiptLongIcon />}
-                        title={statusFilter !== "all" ? `No invoices with status "${statusFilter}"` : "No invoices yet"}
+                        title={
+                          statusFilter !== "all"
+                            ? `No ${STATUS_OPTIONS.find((o) => o.value === statusFilter)?.label.toLowerCase() || statusFilter} invoices`
+                            : "No invoices yet"
+                        }
                         subtitle="Create an invoice to bill a company."
                       />
                     </TableCell>
@@ -546,8 +559,8 @@ export default function Invoices() {
                     .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
                     .map((inv) => (
                     <TableRow key={inv.id} hover>
-                      <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap" }}>{inv.invoice_number}</TableCell>
-                      <TableCell>
+                      <TableCell sx={{ fontWeight: 650, whiteSpace: "nowrap" }}>{inv.invoice_number}</TableCell>
+                      <TableCell sx={{ maxWidth: 200, display: { xs: "none", lg: "table-cell" } }}>
                         {inv.company_name || inv.company_id}
                         {inv.project_name ? (
                           <Typography variant="caption" display="block" sx={{ color: "var(--fm-text-secondary)", fontSize: "11px" }}>
@@ -555,23 +568,23 @@ export default function Invoices() {
                           </Typography>
                         ) : null}
                       </TableCell>
-                      <TableCell sx={{ whiteSpace: "nowrap" }}>{inv.due_date || "\u2014"}</TableCell>
+                      <TableCell sx={{ whiteSpace: "nowrap", color: "var(--fm-text-secondary)", display: { xs: "none", md: "table-cell" } }}>{inv.due_date || "\u2014"}</TableCell>
                       <TableCell>
                         <Chip size="small" color={STATUS_COLORS[inv.status] || "default"} label={inv.status || "draft"} />
                       </TableCell>
-                      <TableCell align="right" sx={{ fontWeight: 600, whiteSpace: "nowrap" }}>
+                      <TableCell align="right" sx={{ fontWeight: 650, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>
                         ₹{Number(inv.total || 0).toFixed(2)}
                       </TableCell>
-                      <TableCell align="right" sx={{ color: "var(--fm-success)", fontSize: "12px", whiteSpace: "nowrap" }}>
+                      <TableCell align="right" sx={{ color: "var(--fm-success)", whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums", display: { xs: "none", lg: "table-cell" } }}>
                         ₹{Number(inv.paid_amount || 0).toFixed(2)}
                       </TableCell>
                       <TableCell
                         align="right"
                         sx={{
-                          fontWeight: 600,
+                          fontWeight: 650,
                           color: (inv.balance_due || 0) > 0 ? "var(--fm-warning)" : "var(--fm-success)",
-                          fontSize: "12px",
                           whiteSpace: "nowrap",
+                          fontVariantNumeric: "tabular-nums",
                         }}
                       >
                         ₹{Number(inv.balance_due || 0).toFixed(2)}
@@ -594,21 +607,6 @@ export default function Invoices() {
                             <CheckCircleOutlineIcon fontSize="small" />
                           </IconButton>
                         </Tooltip>
-                        <Tooltip title="Preview">
-                          <IconButton size="small" onClick={() => setPreview(inv)}>
-                            <VisibilityOutlinedIcon fontSize="small" />
-                          </IconButton>
-                        </Tooltip>
-                        <Tooltip title="Share invoice link">
-                          <IconButton size="small" color="secondary" onClick={() => openShare(inv)}>
-                            <IosShareIcon fontSize="small" />
-                          </IconButton>
-                        </Tooltip>
-                        <Tooltip title="Print">
-                          <IconButton size="small" onClick={() => printInvoice(inv)}>
-                            <PrintIcon fontSize="small" />
-                          </IconButton>
-                        </Tooltip>
                         <Tooltip title="Edit">
                           <IconButton size="small" onClick={() => openEdit(inv)}>
                             <EditOutlinedIcon fontSize="small" />
@@ -617,6 +615,11 @@ export default function Invoices() {
                         <Tooltip title="Delete">
                           <IconButton size="small" color="error" onClick={() => remove(inv.id)}>
                             <DeleteOutlineIcon fontSize="small" />
+                          </IconButton>
+                        </Tooltip>
+                        <Tooltip title="More">
+                          <IconButton size="small" onClick={(e) => setRowMenu({ anchorEl: e.currentTarget, invoice: inv })}>
+                            <MoreVertIcon fontSize="small" />
                           </IconButton>
                         </Tooltip>
                       </TableCell>
@@ -644,22 +647,24 @@ export default function Invoices() {
               <TableHead>
                 <TableRow>
                   <TableCell>Template</TableCell>
-                  <TableCell>Company</TableCell>
-                  <TableCell>Cycle</TableCell>
-                  <TableCell>Next run</TableCell>
-                  <TableCell align="right">Tax</TableCell>
+                  <TableCell sx={{ display: { xs: "none", lg: "table-cell" } }}>Company</TableCell>
+                  <TableCell sx={{ display: { xs: "none", md: "table-cell" } }}>Cycle</TableCell>
+                  <TableCell sx={{ display: { xs: "none", sm: "table-cell" } }}>Next run</TableCell>
+                  <TableCell align="right" sx={{ display: { xs: "none", lg: "table-cell" } }}>Tax</TableCell>
                   <TableCell align="right">Total</TableCell>
                   <TableCell>Status</TableCell>
                   <TableCell align="right">Actions</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
-                {recurringItems.length === 0 ? (
+                {recurringLoading && recurringItems.length === 0 ? (
+                  <TableSkeleton columns={8} rows={4} />
+                ) : recurringItems.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={8}>
                       <EmptyState
                         icon={<AutorenewIcon />}
-                        title={recurringLoading ? "Loading templates\u2026" : "No recurring templates"}
+                        title="No recurring templates"
                         subtitle="Create a recurring template to bill a company on a schedule."
                       />
                     </TableCell>
@@ -668,7 +673,7 @@ export default function Invoices() {
                   recurringItems.map((r) => (
                     <TableRow key={r.id} hover>
                       <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap" }}>{r.name}</TableCell>
-                      <TableCell>
+                      <TableCell sx={{ display: { xs: "none", lg: "table-cell" } }}>
                         {r.company_name || r.company_id}
                         {r.project_name ? (
                           <Typography variant="caption" display="block" sx={{ color: "var(--fm-text-secondary)", fontSize: "11px" }}>
@@ -676,9 +681,9 @@ export default function Invoices() {
                           </Typography>
                         ) : null}
                       </TableCell>
-                      <TableCell sx={{ whiteSpace: "nowrap" }}>{r.billing_cycle}</TableCell>
-                      <TableCell sx={{ whiteSpace: "nowrap" }}>{r.next_generation || "\u2014"}</TableCell>
-                      <TableCell align="right" sx={{ whiteSpace: "nowrap" }}>
+                      <TableCell sx={{ whiteSpace: "nowrap", display: { xs: "none", md: "table-cell" } }}>{r.billing_cycle}</TableCell>
+                      <TableCell sx={{ whiteSpace: "nowrap", display: { xs: "none", sm: "table-cell" } }}>{r.next_generation || "\u2014"}</TableCell>
+                      <TableCell align="right" sx={{ whiteSpace: "nowrap", display: { xs: "none", lg: "table-cell" } }}>
                         {r.tax_rate ? `${r.tax_rate}%` : "\u2014"}
                       </TableCell>
                       <TableCell align="right" sx={{ fontWeight: 600, whiteSpace: "nowrap" }}>
@@ -716,8 +721,27 @@ export default function Invoices() {
             </Table>
           </TableContainer>
           )}
-        </CardContent>
-      </Card>
+      </DataCard>
+
+      {/* Row overflow menu */}
+      <Menu
+        anchorEl={rowMenu?.anchorEl}
+        open={Boolean(rowMenu?.anchorEl)}
+        onClose={() => setRowMenu(null)}
+      >
+        <MenuItem onClick={() => { setPreview(rowMenu.invoice); setRowMenu(null); }}>
+          <VisibilityOutlinedIcon fontSize="small" sx={{ mr: 1.25, color: "var(--fm-text-secondary)" }} />
+          Preview
+        </MenuItem>
+        <MenuItem onClick={() => { openShare(rowMenu.invoice); setRowMenu(null); }}>
+          <IosShareIcon fontSize="small" sx={{ mr: 1.25, color: "var(--fm-text-secondary)" }} />
+          Share link
+        </MenuItem>
+        <MenuItem onClick={() => { printInvoice(rowMenu.invoice); setRowMenu(null); }}>
+          <PrintIcon fontSize="small" sx={{ mr: 1.25, color: "var(--fm-text-secondary)" }} />
+          Print
+        </MenuItem>
+      </Menu>
 
       {/* Change status menu */}
       <Menu
@@ -858,11 +882,24 @@ export default function Invoices() {
               {formik.values.items.map((item, idx) => {
                 const name = (k) => `items[${idx}].${k}`;
                 return (
-                  <Box key={idx} sx={{ display: "flex", gap: 1, mb: 1, alignItems: "flex-start" }}>
+                  <Box
+                    key={idx}
+                    sx={{
+                      display: "grid",
+                      gridTemplateColumns: { xs: "1fr 1fr", sm: "minmax(0, 2.4fr) 1fr 1fr 1fr 1.1fr auto" },
+                      gap: 1.25,
+                      mb: 1.25,
+                      alignItems: "start",
+                      border: "1px solid var(--fm-card-border)",
+                      borderRadius: "var(--fm-radius-md)",
+                      p: 1.5,
+                      background: "var(--fm-black-02)",
+                    }}
+                  >
                     <TextField
                       label="Description"
                       size="small"
-                      sx={{ flex: 1, minWidth: 0 }}
+                      sx={{ gridColumn: { xs: "1 / -1", sm: "auto" }, minWidth: 0 }}
                       {...formik.getFieldProps(name("description"))}
                       error={formik.touched.items?.[idx]?.description && Boolean(formik.errors.items?.[idx]?.description)}
                       helperText=""
@@ -870,14 +907,12 @@ export default function Invoices() {
                     <TextField
                       label="HSN/SAC"
                       size="small"
-                      sx={{ width: 100 }}
                       {...formik.getFieldProps(name("hsn_sac"))}
                     />
                     <TextField
                       label="GST %"
                       type="number"
                       size="small"
-                      sx={{ width: 80 }}
                       {...formik.getFieldProps(name("tax_rate"))}
                       inputProps={{ min: 0, step: 0.1 }}
                     />
@@ -885,7 +920,6 @@ export default function Invoices() {
                       label="Qty"
                       type="number"
                       size="small"
-                      sx={{ width: 74 }}
                       {...formik.getFieldProps(name("quantity"))}
                       inputProps={{ min: 0, step: 0.5 }}
                     />
@@ -893,23 +927,31 @@ export default function Invoices() {
                       label="Rate ₹"
                       type="number"
                       size="small"
-                      sx={{ width: 100 }}
                       {...formik.getFieldProps(name("unit_price"))}
                       inputProps={{ min: 0, step: 0.01 }}
                     />
-                    <Box sx={{ width: 90, pt: 1 }}>
-                      <Typography sx={{ fontSize: 12, fontWeight: 600, textAlign: "right" }}>
+                    <Box
+                      sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "flex-end",
+                        gap: 0.5,
+                        gridColumn: { xs: "1 / -1", sm: "auto" },
+                        minHeight: 40,
+                      }}
+                    >
+                      <Typography sx={{ fontSize: 13, fontWeight: 650, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>
                         ₹{((Number(formik.values.items[idx]?.quantity) || 0) * (Number(formik.values.items[idx]?.unit_price) || 0)).toFixed(2)}
                       </Typography>
+                      <IconButton
+                        size="small"
+                        color="error"
+                        disabled={formik.values.items.length <= 1}
+                        onClick={() => formik.setFieldValue("items", formik.values.items.filter((_, i) => i !== idx))}
+                      >
+                        <RemoveCircleOutlineIcon fontSize="small" />
+                      </IconButton>
                     </Box>
-                    <IconButton
-                      size="small"
-                      color="error"
-                      disabled={formik.values.items.length <= 1}
-                      onClick={() => formik.setFieldValue("items", formik.values.items.filter((_, i) => i !== idx))}
-                    >
-                      <RemoveCircleOutlineIcon fontSize="small" />
-                    </IconButton>
                   </Box>
                 );
               })}
@@ -1052,11 +1094,24 @@ export default function Invoices() {
               {recFormik.values.items.map((item, idx) => {
                 const name = (k) => `items[${idx}].${k}`;
                 return (
-                  <Box key={idx} sx={{ display: "flex", gap: 1, mb: 1, alignItems: "flex-start" }}>
+                  <Box
+                    key={idx}
+                    sx={{
+                      display: "grid",
+                      gridTemplateColumns: { xs: "1fr 1fr", sm: "minmax(0, 2.4fr) 1fr 1.2fr auto" },
+                      gap: 1.25,
+                      mb: 1.25,
+                      alignItems: "start",
+                      border: "1px solid var(--fm-card-border)",
+                      borderRadius: "var(--fm-radius-md)",
+                      p: 1.5,
+                      background: "var(--fm-black-02)",
+                    }}
+                  >
                     <TextField
                       label="Description"
                       size="small"
-                      fullWidth
+                      sx={{ gridColumn: { xs: "1 / -1", sm: "auto" }, minWidth: 0 }}
                       {...recFormik.getFieldProps(name("description"))}
                       error={recFormik.touched.items?.[idx]?.description && Boolean(recFormik.errors.items?.[idx]?.description)}
                       helperText=""
@@ -1065,7 +1120,6 @@ export default function Invoices() {
                       label="Qty"
                       type="number"
                       size="small"
-                      sx={{ width: 90 }}
                       {...recFormik.getFieldProps(name("quantity"))}
                       inputProps={{ min: 0, step: 0.5 }}
                     />
@@ -1073,23 +1127,31 @@ export default function Invoices() {
                       label="Rate ₹"
                       type="number"
                       size="small"
-                      sx={{ width: 110 }}
                       {...recFormik.getFieldProps(name("unit_price"))}
                       inputProps={{ min: 0, step: 0.01 }}
                     />
-                    <Box sx={{ width: 90, pt: 1 }}>
-                      <Typography sx={{ fontSize: 12, fontWeight: 600, textAlign: "right" }}>
+                    <Box
+                      sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "flex-end",
+                        gap: 0.5,
+                        gridColumn: { xs: "1 / -1", sm: "auto" },
+                        minHeight: 40,
+                      }}
+                    >
+                      <Typography sx={{ fontSize: 13, fontWeight: 650, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>
                         ₹{((Number(recFormik.values.items[idx]?.quantity) || 0) * (Number(recFormik.values.items[idx]?.unit_price) || 0)).toFixed(2)}
                       </Typography>
+                      <IconButton
+                        size="small"
+                        color="error"
+                        disabled={recFormik.values.items.length <= 1}
+                        onClick={() => recFormik.setFieldValue("items", recFormik.values.items.filter((_, i) => i !== idx))}
+                      >
+                        <RemoveCircleOutlineIcon fontSize="small" />
+                      </IconButton>
                     </Box>
-                    <IconButton
-                      size="small"
-                      color="error"
-                      disabled={recFormik.values.items.length <= 1}
-                      onClick={() => recFormik.setFieldValue("items", recFormik.values.items.filter((_, i) => i !== idx))}
-                    >
-                      <RemoveCircleOutlineIcon fontSize="small" />
-                    </IconButton>
                   </Box>
                 );
               })}

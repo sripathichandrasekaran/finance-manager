@@ -47,6 +47,9 @@ import EmojiEventsIcon from "@mui/icons-material/EmojiEvents";
 import EmptyState from "../components/EmptyState.jsx";
 import PageHeader from "../components/PageHeader.jsx";
 import StatCard from "../components/StatCard.jsx";
+import SectionCard from "../components/SectionCard.jsx";
+import FilterBar from "../components/FilterBar.jsx";
+import DataCard from "../components/DataCard.jsx";
 import api from "../services/api.js";
 import {
   fetchJobBotSettings,
@@ -657,32 +660,34 @@ export default function JobBot() {
         </Alert>
       )}
 
-      <Card sx={{ mb: 2 }}>
-        <CardContent sx={{ p: 2, "&:last-child": { pb: 2 } }}>
-          <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 1 }}>
-            <Box>
-              <Typography sx={{ fontWeight: 700, fontSize: 15 }}>Bot settings</Typography>
-              <Typography sx={{ fontSize: 12, color: "var(--fm-text-secondary)" }}>
-                Review-first by default. Nothing is submitted until a safe channel is enabled.
-              </Typography>
-            </Box>
-            <Button size="small" variant="contained" onClick={() => saveSettings()} disabled={saving || !dirty}>
-              {saving ? "Saving\u2026" : "Save settings"}
-            </Button>
-          </Box>
+      <SectionCard
+        title="Bot settings"
+        action={
+          <Button size="small" variant="contained" onClick={() => saveSettings()} disabled={saving || !dirty}>
+            {saving ? "Saving…" : "Save settings"}
+          </Button>
+        }
+        sx={{ mb: 2 }}
+      >
+        <Typography sx={{ fontSize: 12, color: "var(--fm-text-secondary)", mt: -0.5, mb: 1.5 }}>
+          Review-first by default. Nothing is submitted until a safe channel is enabled.
+        </Typography>
 
-          <Tabs
-            value={settingsTab}
-            onChange={(_, value) => setSettingsTab(value)}
-            sx={{ mt: 1.5, borderBottom: "1px solid var(--fm-border)", minHeight: 36 }}
-          >
-            <Tab label="Behavior" sx={{ minHeight: 36, fontSize: 12 }} />
-            <Tab label="Targeting" sx={{ minHeight: 36, fontSize: 12 }} />
-            <Tab label="Profile" sx={{ minHeight: 36, fontSize: 12 }} />
-            <Tab label="Submission" sx={{ minHeight: 36, fontSize: 12 }} />
-          </Tabs>
+        <Tabs
+          value={settingsTab}
+          onChange={(_, value) => setSettingsTab(value)}
+          variant="scrollable"
+          scrollButtons="auto"
+          allowScrollButtonsMobile
+          sx={{ borderBottom: "1px solid var(--fm-card-border)" }}
+        >
+          <Tab label="Behavior" />
+          <Tab label="Targeting" />
+          <Tab label="Profile" />
+          <Tab label="Submission" />
+        </Tabs>
 
-          <Box sx={{ pt: 2 }}>
+        <Box sx={{ pt: 2 }}>
             {settingsTab === 0 && (
               <Grid container spacing={2}>
                 <Grid item xs={12} sm={6} md={3}>
@@ -947,7 +952,7 @@ export default function JobBot() {
                               <Typography
                                 sx={{
                                   fontSize: 12,
-                                  color: browserCheck.available ? "var(--fm-success, #2e7d32)" : "var(--fm-danger, #c62828)",
+                                  color: browserCheck.available ? "var(--fm-success)" : "var(--fm-danger)",
                                 }}
                               >
                                 {browserCheck.available ? `${browserCheck.browser} is ready.` : browserCheck.error}
@@ -967,53 +972,68 @@ export default function JobBot() {
               </Grid>
             )}
           </Box>
-        </CardContent>
-      </Card>
+      </SectionCard>
 
-      <Card>
-        <CardContent sx={{ p: 2, "&:last-child": { pb: 2 } }}>
-          <Box sx={{ display: "flex", gap: 1.5, flexWrap: "wrap", mb: 2, alignItems: "center" }}>
-            <TextField
-              select
-              size="small"
-              label="Status"
-              value={statusFilter}
-              onChange={(e) => { setStatusFilter(e.target.value); setPage(0); }}
-              sx={{ minWidth: 170 }}
-            >
-              <MenuItem value="all">All vacancies</MenuItem>
-              {STATUSES.map((status) => (
-                <MenuItem key={status} value={status}>{STATUS_LABELS[status]}</MenuItem>
-              ))}
-            </TextField>
-            <TextField
-              size="small"
-              placeholder={"Search role, company, location\u2026"}
-              value={query}
-              onChange={(e) => { setQuery(e.target.value); setPage(0); }}
-              InputProps={{
-                startAdornment: <SearchIcon fontSize="small" sx={{ mr: 0.5, color: "var(--fm-text-faint)" }} />,
-              }}
-              sx={{ minWidth: 260 }}
-            />
-            <Box sx={{ flex: 1 }} />
+      <FilterBar
+        label="Filter"
+        onClear={
+          statusFilter !== "all" || query
+            ? () => {
+                setStatusFilter("all");
+                setQuery("");
+                setPage(0);
+              }
+            : undefined
+        }
+        action={
+          <>
             <Button size="small" startIcon={<AddLinkIcon />} onClick={() => setAddOpen(true)}>
               Add job link
             </Button>
             <Button size="small" startIcon={<RefreshIcon />} onClick={() => reload()} disabled={loading}>
               Refresh
             </Button>
-          </Box>
+          </>
+        }
+      >
+        <TextField
+          select
+          size="small"
+          label="Status"
+          value={statusFilter}
+          onChange={(e) => { setStatusFilter(e.target.value); setPage(0); }}
+          sx={{ minWidth: 170 }}
+        >
+          <MenuItem value="all">All vacancies</MenuItem>
+          {STATUSES.map((status) => (
+            <MenuItem key={status} value={status}>{STATUS_LABELS[status]}</MenuItem>
+          ))}
+        </TextField>
+        <TextField
+          size="small"
+          placeholder="Search role, company, location…"
+          value={query}
+          onChange={(e) => { setQuery(e.target.value); setPage(0); }}
+          InputProps={{
+            startAdornment: <SearchIcon fontSize="small" sx={{ mr: 0.5, color: "var(--fm-text-faint)" }} />,
+          }}
+          sx={{ minWidth: 240, flex: { xs: "1 1 100%", sm: "0 1 auto" } }}
+        />
+      </FilterBar>
 
+      <DataCard
+        title="Vacancies"
+        subtitle={total ? `${total} result${total === 1 ? "" : "s"}` : undefined}
+      >
           <TableContainer>
             <Table>
               <TableHead>
                 <TableRow>
                   <TableCell>Role</TableCell>
-                  <TableCell>Source</TableCell>
+                  <TableCell sx={{ display: { xs: "none", md: "table-cell" } }}>Source</TableCell>
                   <TableCell>Score</TableCell>
-                  <TableCell>Salary</TableCell>
-                  <TableCell>Posted</TableCell>
+                  <TableCell sx={{ display: { xs: "none", sm: "table-cell" } }}>Salary</TableCell>
+                  <TableCell sx={{ display: { xs: "none", lg: "table-cell" } }}>Posted</TableCell>
                   <TableCell>Status</TableCell>
                   <TableCell align="right">Actions</TableCell>
                 </TableRow>
@@ -1060,28 +1080,28 @@ export default function JobBot() {
                           {[app.company, app.location].filter(Boolean).join(" \u00b7 ") || "\u2014"}
                         </Typography>
                       </TableCell>
-                      <TableCell>
+                      <TableCell sx={{ display: { xs: "none", md: "table-cell" } }}>
                         <Chip size="small" variant="outlined" label={app.source_label || app.source} />
                       </TableCell>
                       <TableCell>
                         <Chip size="small" color={scoreColor(app.score)} label={app.score} />
                       </TableCell>
-                      <TableCell sx={{ fontSize: 12, whiteSpace: "nowrap" }}>{salaryLabel(app)}</TableCell>
-                      <TableCell sx={{ fontSize: 12, whiteSpace: "nowrap" }}>{timeAgo(app.posted_at)}</TableCell>
+                      <TableCell sx={{ display: { xs: "none", sm: "table-cell" }, fontSize: 12, whiteSpace: "nowrap", color: "var(--fm-text-secondary)" }}>{salaryLabel(app)}</TableCell>
+                      <TableCell sx={{ display: { xs: "none", lg: "table-cell" }, fontSize: 12, whiteSpace: "nowrap", color: "var(--fm-text-secondary)" }}>{timeAgo(app.posted_at)}</TableCell>
                       <TableCell onClick={(e) => e.stopPropagation()}>
                         <TextField
                           select
                           size="small"
                           value={app.status}
                           onChange={(e) => changeStatus(app, e.target.value)}
-                          sx={{ minWidth: 132, "& .MuiInputBase-input": { py: 0.75, fontSize: 12 } }}
+                          sx={{ minWidth: 132 }}
                         >
                           {STATUSES.map((status) => (
                             <MenuItem key={status} value={status}>{STATUS_LABELS[status]}</MenuItem>
                           ))}
                         </TextField>
                       </TableCell>
-                      <TableCell align="right" onClick={(e) => e.stopPropagation()}>
+                      <TableCell align="right" sx={{ whiteSpace: "nowrap" }} onClick={(e) => e.stopPropagation()}>
                         <Tooltip title="Write / refresh cover letter">
                           <span>
                             <IconButton size="small" onClick={() => doDraft(app)} disabled={draftingId === app.id}>
@@ -1107,8 +1127,8 @@ export default function JobBot() {
             </Table>
           </TableContainer>
 
-          <Box sx={{ display: "flex", alignItems: "center", justifyContent: "flex-end", mt: 1, gap: 2 }}>
-            <Typography sx={{ fontSize: 12, color: "var(--fm-text-secondary)" }}>
+          <Box sx={{ display: "flex", alignItems: "center", justifyContent: "flex-end", px: 2.5, py: 1.5, gap: 2 }}>
+            <Typography className="fm-micro" sx={{ color: "var(--fm-text-soft)" }}>
               {total} result{total === 1 ? "" : "s"}
             </Typography>
             <Box sx={{ display: "flex", gap: 1, alignItems: "center" }}>
@@ -1117,10 +1137,9 @@ export default function JobBot() {
               <Button size="small" disabled={(page + 1) * rowsPerPage >= total} onClick={() => setPage((p) => p + 1)}>Next</Button>
             </Box>
           </Box>
-        </CardContent>
-      </Card>
+      </DataCard>
 
-      <Dialog open={Boolean(detail)} onClose={() => setDetail(null)} maxWidth="md" fullWidth>
+      <Dialog open={Boolean(detail)} onClose={() => setDetail(null)} maxWidth="md" fullWidth PaperProps={{ sx: { maxHeight: "90vh" } }}>
         <DialogTitle sx={{ pr: 7 }}>
           <Typography sx={{ fontWeight: 700, fontSize: 16, lineHeight: 1.35 }}>{detail?.title}</Typography>
           <Box sx={{ display: "flex", gap: 1, mt: 1, flexWrap: "wrap", alignItems: "center" }}>
@@ -1185,8 +1204,8 @@ export default function JobBot() {
                   maxHeight: 200,
                   overflowY: "auto",
                   bgcolor: "var(--fm-bg-soft)",
-                  borderRadius: 2,
-                  p: 1.5,
+                  borderRadius: "var(--fm-radius-md)",
+                  p: 1.75,
                 }}
               >
                 {detail?.description || "No description available."}
@@ -1294,42 +1313,42 @@ export default function JobBot() {
             Paste any vacancy URL. The bot writes a cover letter from your profile and the browser
             agent can fill the application form on that page.
           </Typography>
-          <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
-            <Field
-              label="Job URL"
-              value={addForm.url}
-              onChange={(v) => setAddForm({ ...addForm, url: v })}
-              placeholder="https://company.com/careers/frontend-developer"
-              autoFocus
-            />
-            <Grid container spacing={1.5}>
-              <Grid item xs={12} sm={6}>
-                <Field label="Job title (optional)" value={addForm.title} onChange={(v) => setAddForm({ ...addForm, title: v })} />
-              </Grid>
-              <Grid item xs={12} sm={6}>
-                <Field label="Company (optional)" value={addForm.company} onChange={(v) => setAddForm({ ...addForm, company: v })} />
-              </Grid>
-            </Grid>
-            <Field
-              label="Application email (optional)"
-              value={addForm.apply_email}
-              onChange={(v) => setAddForm({ ...addForm, apply_email: v })}
-              helperText="Add this if you want the bot to email the application instead of filling a form"
-            />
-            <Field
-              label="Job description (optional)"
-              value={addForm.description}
-              onChange={(v) => setAddForm({ ...addForm, description: v })}
-              multiline
-              minRows={4}
-              helperText="Paste the posting text so the cover letter can be more specific"
-            />
+          <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" }, gap: 2 }}>
+            <Box sx={{ gridColumn: { sm: "1 / -1" } }}>
+              <Field
+                label="Job URL"
+                value={addForm.url}
+                onChange={(v) => setAddForm({ ...addForm, url: v })}
+                placeholder="https://company.com/careers/frontend-developer"
+                autoFocus
+              />
+            </Box>
+            <Field label="Job title (optional)" value={addForm.title} onChange={(v) => setAddForm({ ...addForm, title: v })} />
+            <Field label="Company (optional)" value={addForm.company} onChange={(v) => setAddForm({ ...addForm, company: v })} />
+            <Box sx={{ gridColumn: { sm: "1 / -1" } }}>
+              <Field
+                label="Application email (optional)"
+                value={addForm.apply_email}
+                onChange={(v) => setAddForm({ ...addForm, apply_email: v })}
+                helperText="Add this if you want the bot to email the application instead of filling a form"
+              />
+            </Box>
+            <Box sx={{ gridColumn: { sm: "1 / -1" } }}>
+              <Field
+                label="Job description (optional)"
+                value={addForm.description}
+                onChange={(v) => setAddForm({ ...addForm, description: v })}
+                multiline
+                minRows={4}
+                helperText="Paste the posting text so the cover letter can be more specific"
+              />
+            </Box>
           </Box>
         </DialogContent>
-        <DialogActions sx={{ px: 3, pb: 2 }}>
+        <DialogActions>
           <Button onClick={() => setAddOpen(false)}>Cancel</Button>
           <Button variant="contained" onClick={addJob} disabled={adding}>
-            {adding ? "Adding\u2026" : "Add job"}
+            {adding ? "Adding…" : "Add job"}
           </Button>
         </DialogActions>
       </Dialog>
